@@ -26,3 +26,4 @@ dist-ssr
 # Local secrets (never commit)
 .env
 .env.deploy
+kv-config.php

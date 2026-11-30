@@ -1,16 +1,31 @@
-# React + Vite
+# Kathiyawadi Village website
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite site for [kathiyawadivillage.com](https://kathiyawadivillage.com), hosted on Hostinger.
 
-Currently, two official plugins are available:
+## Everyday use
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install        # first time only
+npm run dev        # local preview while editing
+npm run build      # production build into dist/
+```
 
-## React Compiler
+Pushing to `main` runs the **Build for Hostinger** GitHub Action, which builds the
+site and publishes `dist/` to the `hostinger` branch. Hostinger's Git deployment
+pulls the `hostinger` branch into `public_html` (never connect it to `main`).
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Leads & Owner Dashboard (runs on Hostinger, no third-party services)
 
-## Expanding the ESLint configuration
+- Booking / event / franchise / investor forms send a WhatsApp message **and** save
+  the lead through `public/api/leads.php` into a MySQL database on Hostinger.
+- `/lead-dashboard` is the private Owner Dashboard: sign in, filter, change status,
+  download CSV, and import CSV.
+- Database and owner login live in `kv-config.php`, placed **outside** `public_html`
+  (in `domains/kathiyawadivillage.com/`). Copy `kv-config.example.php` for the
+  format. It is git-ignored; never commit the real file.
+- Tables (`kv_leads`, `kv_login_attempts`) are created automatically on first use.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Optional: deploy from this computer
+
+Copy `.env.deploy.example` to `.env.deploy`, add Hostinger FTP details, then run
+`npm run deploy`.

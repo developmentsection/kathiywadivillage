@@ -26,6 +26,7 @@ import {
   Search,
   Star,
   TrendingUp,
+  Upload,
   Users,
   Utensils,
   X,
@@ -34,11 +35,11 @@ import { FaFacebookF, FaInstagram, FaLinkedinIn, FaWhatsapp } from 'react-icons/
 import './App.css'
 import {
   fetchOwnerLeads,
-  getLocalLeads,
   getOwnerSession,
-  isCloudConfigured,
+  importOwnerLeads,
   ownerSignIn,
   ownerSignOut,
+  parseLeadsCsv,
   persistLead,
   updateOwnerLeadStatus,
 } from './leadService'
@@ -1586,12 +1587,14 @@ function SitemapPage() {
 function LeadDashboard() {
   const [session, setSession] = useState(getOwnerSession)
   const [credentials, setCredentials] = useState({
-    email: import.meta.env.VITE_ADMIN_EMAIL || '',
+    email: email,
     password: '',
   })
   const [leads, setLeads] = useState([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const importInputRef = useRef(null)
   const [filters, setFilters] = useState({
     location: 'all',
     type: 'all',
@@ -1603,7 +1606,7 @@ function LeadDashboard() {
   })
 
   useEffect(() => {
-    if (isCloudConfigured && !session) return undefined
+    if (!session) return undefined
     let active = true
     const load = async () => {
       setLoading(true)
@@ -1611,7 +1614,12 @@ function LeadDashboard() {
         const data = await fetchOwnerLeads(session)
         if (active) setLeads(data)
       } catch (loadError) {
-        if (active) setError(loadError.message)
+        if (!active) return
+        if (loadError.status === 401) {
+          ownerSignOut()
+          setSession(null)
+        }
+        setError(loadError.message)
       } finally {
         if (active) setLoading(false)
       }
@@ -1645,6 +1653,25 @@ function LeadDashboard() {
       setCredentials(current => ({ ...current, password: '' }))
     } catch (loginError) {
       setError(loginError.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  const importCsv = async event => {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
+    setError('')
+    setNotice('')
+    setLoading(true)
+    try {
+      const imported = parseLeadsCsv(await file.text())
+      const result = await importOwnerLeads(session, imported)
+      setNotice(`Imported ${result.added} lead(s). ${result.skipped} skipped (already saved or incomplete).`)
+      setLeads(await fetchOwnerLeads(session))
+    } catch (importError) {
+      setError(importError.message)
     } finally {
       setLoading(false)
     }
@@ -1719,22 +1746,6 @@ function LeadDashboard() {
     }
   }
 
-  if (!isCloudConfigured) {
-    return (
-      <main>
-        <PageHero eyebrow="Owner CMS" title="Connect the secure lead dashboard." text="The dashboard is built and ready for its private database connection." />
-        <section className="admin-login section-pad">
-          <div className="admin-login-card">
-            <Landmark />
-            <h2>Cloud setup required</h2>
-            <p>Add the Supabase URL and anonymous key from <code>.env.example</code>, run <code>supabase/schema.sql</code>, and create the owner account in Supabase Authentication.</p>
-            <p className="dashboard-note">{getLocalLeads().length} lead(s) are currently held in this browser and will remain available as a fallback.</p>
-          </div>
-        </section>
-      </main>
-    )
-  }
-
   if (!session) {
     return (
       <main>
@@ -1766,7 +1777,10 @@ function LeadDashboard() {
           <div><b>{filteredLeads.length}</b><span>Matching filters</span></div>
           <button className="btn solid" type="button" onClick={downloadCsv} disabled={!filteredLeads.length}><Download size={17} /> Download CSV</button>
           <button className="btn outline" type="button" onClick={refresh} disabled={loading}><RefreshCw size={17} /> {loading ? 'Loading...' : 'Refresh'}</button>
+          <button className="btn outline" type="button" onClick={() => importInputRef.current?.click()} disabled={loading}><Upload size={17} /> Import CSV</button>
+          <input ref={importInputRef} type="file" accept=".csv,text/csv" hidden onChange={importCsv} />
         </div>
+        {notice && <p className="dashboard-note" role="status">{notice}</p>}
         <div className="lead-filters">
           <label><span>Location</span><select value={filters.location} onChange={e => setFilters({ ...filters, location: e.target.value })}><option value="all">All locations</option>{[...new Set(leads.map(lead => lead.location).filter(Boolean))].sort().map(location => <option key={location}>{location}</option>)}</select></label>
           <label><span>Enquiry Type</span><select value={filters.type} onChange={e => setFilters({ ...filters, type: e.target.value })}><option value="all">All types</option>{[...new Set(leads.map(lead => lead.type).filter(Boolean))].sort().map(type => <option key={type}>{type}</option>)}</select></label>

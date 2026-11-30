@@ -31,16 +31,13 @@ jobs:
       - run: npm ci
 
       - run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
-          VITE_ADMIN_EMAIL: ${{ vars.VITE_ADMIN_EMAIL }}
 
       - name: Check the build is complete
         run: |
           test -f dist/index.html
           test -f dist/.htaccess
-          grep -q "grbpvzdxzvkzkbusryxf" dist/assets/*.js || (echo "Supabase settings missing from build" && exit 1)
+          test -f dist/api/leads.php
+          php -l dist/api/leads.php
 
       - name: Publish dist/ to the hostinger branch
         uses: peaceiris/actions-gh-pages@v4
