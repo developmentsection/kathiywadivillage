@@ -17,7 +17,7 @@ pulls the `hostinger` branch into `public_html` (never connect it to `main`).
 ## Leads & Owner Dashboard (runs on Hostinger, no third-party services)
 
 - Booking / event / franchise / investor forms send a WhatsApp message **and** save
-  the lead through `public/api/leads.php` into a MySQL database on Hostinger.
+  the lead through `public/api/leads.php` into a database on Hostinger.
 - `/lead-dashboard` is the private Owner Dashboard: sign in, filter, change status,
   download CSV, and import CSV.
 - **Zero setup:** the API stores leads in a SQLite file it creates itself in
