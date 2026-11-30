@@ -43,9 +43,13 @@ import {
   updateOwnerLeadStatus,
 } from './leadService'
 
-const WA = '919998321265'
-const phone = '+91 99983 21265'
+const WA = '919925055330'
+const phone = '+91 99250 55330'
 const email = 'info@kathiyawadivillage.com'
+const franchisePhone = '+91 9173071513'
+const franchiseWA = '919173071513'
+const franchiseEmail = 'Franchise@kathiyawadivillage.com'
+const instagramUrl = 'https://www.instagram.com/kathiyawadi_village'
 const hours = '11:00 AM - 3:00 PM & 7:00 PM - 11:00 PM'
 const weekendNote = 'Saturday, Sunday and festive-season tables fill quickly. Please book in advance and visit only after branch confirmation.'
 const usaLocationPath = '/locations/new-jersey-usa'
@@ -110,7 +114,7 @@ const branches = [
   {
     slug: 'dwarka-gujarat',
     name: 'Dwarka (Gujarat)',
-    capacity: 'Coming Soon',
+    capacity: 'Coastal expansion',
     address: '6XR9+3C2, Shivraj Sinh Rd, Dwarka, Gujarat 361335',
     tag: 'Coastal expansion',
     wa: '919173356617',
@@ -120,7 +124,7 @@ const branches = [
   {
     slug: 'new-jersey-usa',
     name: 'New Jersey (USA)',
-    capacity: 'Coming Soon',
+    capacity: 'International expansion',
     address: '1519 Finnegans Ln, North Brunswick Township, NJ 08902, United States',
     tag: 'International expansion',
     wa: '17323056549',
@@ -129,14 +133,85 @@ const branches = [
   },
 ]
 
-const expansionCities = [
-  { name: 'Dubai', region: 'United Arab Emirates', image: '/images/expansion/dubai.jpg', landmark: 'Dubai skyline with Burj Khalifa' },
-  { name: 'Kuala Lumpur', region: 'Malaysia', image: '/images/expansion/kuala-lumpur.jpg', landmark: 'Kuala Lumpur skyline with Petronas Twin Towers' },
-  { name: 'Singapore', region: 'Singapore', image: '/images/expansion/singapore.jpg', landmark: 'Singapore Marina Bay skyline' },
-  { name: 'Mumbai', region: 'Maharashtra', image: '/images/expansion/mumbai.jpg', landmark: 'Gateway of India in Mumbai' },
-  { name: 'Delhi', region: 'India', image: '/images/expansion/delhi.jpg', landmark: 'India Gate in Delhi' },
-  { name: 'Dwarka', region: 'Gujarat', image: '/images/expansion/dwarka.jpg', landmark: 'Dwarkadhish Temple in Dwarka' },
-  { name: 'New Jersey', region: 'United States', image: '/images/expansion/new-jersey.jpg', landmark: 'New Brunswick, New Jersey skyline at sunset' },
+const city = (name, region, slug, landmark) => ({
+  name,
+  region,
+  image: `/images/expansion/locations/${slug}.jpg`,
+  landmark,
+})
+
+const expansionGroups = [
+  {
+    key: 'world',
+    label: 'Expanding Across World',
+    eyebrow: 'Global Growth',
+    title: 'Expanding Across The World',
+    text: 'Taking the warmth and flavours of Gujarat to global neighbourhoods.',
+    locations: [
+      { name: 'Dubai', region: 'United Arab Emirates', image: '/images/expansion/dubai.jpg', landmark: 'Dubai skyline with Burj Khalifa' },
+      { name: 'Kuala Lumpur', region: 'Malaysia', image: '/images/expansion/kuala-lumpur.jpg', landmark: 'Kuala Lumpur skyline with Petronas Twin Towers' },
+      { name: 'Singapore', region: 'Singapore', image: '/images/expansion/singapore.jpg', landmark: 'Singapore Marina Bay skyline' },
+      { name: 'New Jersey', region: 'United States', image: '/images/expansion/new-jersey.jpg', landmark: 'New Brunswick, New Jersey skyline at sunset' },
+    ],
+  },
+  {
+    key: 'india',
+    label: 'Growing in India',
+    eyebrow: 'National Growth',
+    title: 'Growing Across India',
+    text: 'Building the next generation of Kathiyawadi Village destinations across India.',
+    locations: [
+      city('Ahmedabad', 'Gujarat', 'ahmedabad', 'Sidi Saiyyed Mosque in Ahmedabad'),
+      city('Surat', 'Gujarat', 'surat', 'Surat city skyline'),
+      city('Delhi', 'Delhi', 'delhi', 'India Gate in Delhi'),
+      city('Gurgaon', 'Haryana', 'gurgaon', 'Cyber City skyline in Gurgaon'),
+      city('Chandigarh', 'Chandigarh', 'chandigarh', 'Open Hand Monument in Chandigarh'),
+      city('Ludhiana', 'Punjab', 'ludhiana', 'Ghanta Ghar in Ludhiana'),
+      city('Gangtok', 'Sikkim', 'gangtok', 'Rumtek Monastery near Gangtok'),
+      city('Jaipur', 'Rajasthan', 'jaipur', 'Hawa Mahal in Jaipur'),
+      city('Mumbai', 'Maharashtra', 'mumbai', 'Gateway of India in Mumbai'),
+      city('Pune', 'Maharashtra', 'pune', 'Shaniwar Wada in Pune'),
+      city('Nasik', 'Maharashtra', 'nasik', 'Ramkund in Nasik'),
+      city('Nagpur', 'Maharashtra', 'nagpur', 'Deekshabhoomi in Nagpur'),
+      city('Indore', 'Madhya Pradesh', 'indore', 'Rajwada Palace in Indore'),
+      city('Raipur', 'Chhattisgarh', 'raipur', 'Historic landmark in Raipur'),
+      city('Hyderabad', 'Telangana', 'hyderabad', 'Charminar in Hyderabad'),
+      city('Bangalore', 'Karnataka', 'bangalore', 'Vidhana Soudha in Bangalore'),
+      city('Kolkata', 'West Bengal', 'kolkata', 'Victoria Memorial in Kolkata'),
+      city('Chennai', 'Tamil Nadu', 'chennai', 'Kapaleeshwarar Temple in Chennai'),
+      city('Coimbatore', 'Tamil Nadu', 'coimbatore', 'Adiyogi Shiva near Coimbatore'),
+    ],
+  },
+  {
+    key: 'gujarat',
+    label: 'Establishing Gujarat',
+    eyebrow: 'Regional Strength',
+    title: 'Establishing Across Gujarat',
+    text: 'Deepening our roots across Gujarat before carrying its hospitality further.',
+    locations: [
+      city('Kutch', 'Gujarat', 'kutch', 'White Rann of Kutch'),
+      city('Devbhoomi Dwarka', 'Gujarat', 'devbhoomi-dwarka', 'Dwarkadhish Temple in Devbhoomi Dwarka'),
+      city('Porbandar', 'Gujarat', 'porbandar', 'Kirti Mandir in Porbandar'),
+      city('Jamnagar', 'Gujarat', 'jamnagar', 'Lakhota Lake in Jamnagar'),
+      city('Junagadh', 'Gujarat', 'junagadh', 'Mahabat Maqbara in Junagadh'),
+      city('Gir Somnath', 'Gujarat', 'gir-somnath', 'Somnath Temple in Gir Somnath'),
+      city('Morbi', 'Gujarat', 'morbi', 'Historic architecture in Morbi'),
+      city('Rajkot', 'Gujarat', 'rajkot', 'Watson Museum in Rajkot'),
+      city('Amreli', 'Gujarat', 'amreli', 'Historic clock tower in Amreli'),
+      city('Bhavnagar', 'Gujarat', 'bhavnagar', 'Takhteshwar Temple in Bhavnagar'),
+      city('Botad', 'Gujarat', 'botad', 'Hanuman Temple in Salangpur, Botad'),
+      city('Mehsana', 'Gujarat', 'mehsana', 'Sun Temple at Modhera, Mehsana'),
+      city('Gandhinagar', 'Gujarat', 'gandhinagar', 'Akshardham in Gandhinagar'),
+      city('Ahmedabad', 'Gujarat', 'ahmedabad', 'Sidi Saiyyed Mosque in Ahmedabad'),
+      city('Anand', 'Gujarat', 'anand', 'Amul Dairy in Anand'),
+      city('Kheda', 'Gujarat', 'kheda', 'Swaminarayan Mandir in Vadtal, Kheda'),
+      city('Panchmahal', 'Gujarat', 'panchmahal', 'Champaner-Pavagadh in Panchmahal'),
+      city('Vadodara', 'Gujarat', 'vadodara', 'Lakshmi Vilas Palace in Vadodara'),
+      city('Bharuch', 'Gujarat', 'bharuch', 'Golden Bridge in Bharuch'),
+      city('Narmada', 'Gujarat', 'narmada', 'Statue of Unity in Narmada'),
+      city('Navsari', 'Gujarat', 'navsari', 'National Salt Satyagraha Memorial in Dandi, Navsari'),
+    ],
+  },
 ]
 
 const menuSections = [
@@ -334,7 +409,7 @@ const legalPages = {
         points: [
           'Khodal Foods & Hospitality Pvt. Ltd.',
           'Kathiyawadi Village Restaurant, Sama-Savli Road, Vemali, Vadodara, Gujarat - 390024',
-          'Phone: +91 99983 21265',
+          'Phone: +91 99250 55330',
           'Email: info@kathiyawadivillage.com',
           'Website: www.kathiyawadivillage.com',
         ],
@@ -353,7 +428,7 @@ const legalPages = {
           'Company: Khodal Foods & Hospitality Pvt. Ltd.',
           'Restaurant Brand: Kathiyawadi Village',
           'Registered Address: Sama-Savli Road, Vemali, Vadodara, Gujarat - 390024, India',
-          'Phone: +91 99983 21265',
+          'Phone: +91 99250 55330',
           'Email: info@kathiyawadivillage.com',
         ],
       },
@@ -401,7 +476,7 @@ const legalPages = {
         points: [
           'This privacy policy may be updated at any time. Revised versions will be published with the updated effective date.',
           'Contact: Khodal Foods & Hospitality Pvt. Ltd., Kathiyawadi Village Restaurant, Sama-Savli Road, Vemali, Vadodara, Gujarat - 390024',
-          'Phone: +91 99983 21265',
+          'Phone: +91 99250 55330',
           'Email: info@kathiyawadivillage.com',
           'Website: www.kathiyawadivillage.com',
         ],
@@ -464,7 +539,7 @@ const legalPages = {
           'These terms are governed by the laws of India.',
           'Any disputes relating to website use or services will be subject to the competent courts of Vadodara, Gujarat.',
           'Contact: Khodal Foods & Hospitality Pvt. Ltd., Kathiyawadi Village Restaurant, Sama-Savli Road, Vemali, Vadodara, Gujarat - 390024',
-          'Phone: +91 99983 21265',
+          'Phone: +91 99250 55330',
           'Email: info@kathiyawadivillage.com',
           'Website: www.kathiyawadivillage.com',
         ],
@@ -481,6 +556,8 @@ const directionsLink = branch =>
 
 const reviewsLink = branch =>
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(branch.reviewQuery || branch.mapQuery || branch.address)}`
+
+const allReviewsLink = 'https://www.google.com/maps/search/?api=1&query=Kathiyawadi%20Village%20Multi%20Cuisine%20Restaurant'
 
 const capacityLabel = branch => (branch.capacity.includes('+') ? `${branch.capacity} Guests` : branch.capacity)
 const todayValue = () => {
@@ -617,7 +694,14 @@ function Footer() {
           <div className="footer-links">
             <h4>Locations</h4>
             {branches.map(branch => (
-              <a href={directionsLink(branch)} target="_blank" rel="noreferrer" key={branch.slug}>
+              <a
+                href={directionsLink(branch)}
+                target="_blank"
+                rel="noreferrer"
+                key={branch.slug}
+                aria-label={`Open ${branch.name} in Google Maps`}
+                title={`Open ${branch.name} in Google Maps`}
+              >
                 {branch.name} <ArrowRight />
               </a>
             ))}
@@ -633,7 +717,7 @@ function Footer() {
             <h4>Follow Us</h4>
             <div className="socials">
               <a aria-label="Facebook" href="https://www.facebook.com/people/Kathiyawadi-village/61577657022329/" target="_blank" rel="noreferrer"><FaFacebookF /></a>
-              <a aria-label="Instagram" href="https://www.instagram.com/kathiyawadi_village" target="_blank" rel="noreferrer"><FaInstagram /></a>
+              <a aria-label="Instagram" href={instagramUrl} target="_blank" rel="noreferrer"><FaInstagram /></a>
               <a aria-label="LinkedIn" href="https://in.linkedin.com/in/kathiyawadi-village-025b37322" target="_blank" rel="noreferrer"><FaLinkedinIn /></a>
             </div>
             <div className="google-rating" aria-label="Google rating 4.7 out of 5">
@@ -682,6 +766,12 @@ function SectionTitle({ eyebrow, title, text, light = false }) {
 
 function ExpansionCarousel() {
   const trackRef = useRef(null)
+  const [activeKey, setActiveKey] = useState('world')
+  const group = expansionGroups.find(item => item.key === activeKey) || expansionGroups[0]
+  const selectGroup = key => {
+    setActiveKey(key)
+    trackRef.current?.scrollTo({ left: 0, behavior: 'smooth' })
+  }
   const slide = direction => {
     trackRef.current?.scrollBy({
       left: direction * Math.min(trackRef.current.clientWidth * 0.8, 760),
@@ -691,15 +781,29 @@ function ExpansionCarousel() {
 
   return (
     <section className="world section-pad">
+      <div className="expansion-tabs" role="tablist" aria-label="Expansion regions">
+        {expansionGroups.map(item => (
+          <button
+            key={item.key}
+            className={item.key === activeKey ? 'active' : ''}
+            type="button"
+            role="tab"
+            aria-selected={item.key === activeKey}
+            onClick={() => selectGroup(item.key)}
+          >
+            {item.label}
+          </button>
+        ))}
+      </div>
       <div className="world-heading">
-        <SectionTitle light eyebrow="Coming Soon" title="Expanding Across India & The World" text="From Gujarat to global neighbourhoods, our next chapter is already being written." />
+        <SectionTitle light eyebrow={group.eyebrow} title={group.title} text={group.text} />
         <div className="carousel-controls" aria-label="Expansion locations carousel controls">
           <button type="button" onClick={() => slide(-1)} aria-label="Previous locations"><ChevronLeft /></button>
           <button type="button" onClick={() => slide(1)} aria-label="Next locations"><ChevronRight /></button>
         </div>
       </div>
       <div className="expansion-track" ref={trackRef}>
-        {expansionCities.map((city, index) => (
+        {group.locations.map((city, index) => (
           <article className="expansion-card" key={city.name}>
             <div className={`expansion-image expansion-image-${index + 1}`}>
               <img src={city.image} alt={city.landmark} loading="lazy" />
@@ -888,7 +992,7 @@ function Home() {
 
       <section className="signature">
         <div className="signature-image">
-          <img src="/images/signature-feast.png" alt="Signature Kathiyawadi dishes" />
+          <img src="/images/kv/hero-food.webp" alt="Real Kathiyawadi Village thali and sabji spread" width="1200" height="1500" />
           <div className="dish-badge"><span>Must try</span><b>Village Feast</b></div>
         </div>
         <div className="signature-copy">
@@ -921,6 +1025,7 @@ function Home() {
 
       <Stats />
       <WhyChooseUs />
+      <InstagramReels />
 
       <section className="story-split">
         <div className="story-copy">
@@ -953,6 +1058,7 @@ function Home() {
         <Link className="btn solid center-btn" to="/party-orders">Plan Your Event <ArrowRight size={17} /></Link>
       </section>
 
+      <Reviews />
       <LocationsPreview />
 
       <section className="opportunity">
@@ -993,6 +1099,62 @@ function Stats() {
   )
 }
 
+function Reviews() {
+  const highlights = [
+    ['Food Quality', 'Guests mention authentic Kathiyawadi flavours, vegetarian variety, and family-style meals.'],
+    ['Ambience', 'Live Google listings include branch photos, ratings, and recent customer dining feedback.'],
+    ['Service', 'Check branch-specific reviews before visiting so the social proof stays current and verifiable.'],
+  ]
+
+  return (
+    <section className="reviews section-pad">
+      <div className="rating">
+        <span>Verified Social Proof</span>
+        <strong>4.7</strong>
+        <div>★★★★★</div>
+        <p>Google rating shown with live listing links, not manufactured testimonials.</p>
+      </div>
+      <div className="review-list">
+        {highlights.map(([title, text]) => (
+          <blockquote key={title}>
+            <div>★★★★★</div>
+            <p>{text}</p>
+            <cite>Google Reviews - Kathiyawadi Village</cite>
+          </blockquote>
+        ))}
+      </div>
+      <a className="btn solid review-proof-action" href={allReviewsLink} target="_blank" rel="noreferrer">
+        Open Live Google Reviews <ExternalLink size={17} />
+      </a>
+    </section>
+  )
+}
+
+function InstagramReels() {
+  const reels = [
+    ['/videos/reels/reel-1.mp4', 'Kathiyawadi Village food reel 1'],
+    ['/videos/reels/reel-2.mp4', 'Kathiyawadi Village food reel 2'],
+    ['/videos/reels/reel-3.mp4', 'Kathiyawadi Village ambience reel'],
+    ['/videos/reels/reel-4.mp4', 'Kathiyawadi Village rotla reel'],
+  ]
+
+  return (
+    <section className="instagram-reels section-pad">
+      <div className="section-head-row">
+        <SectionTitle eyebrow="From Our Instagram" title="Fresh from the Village." text="Flavours, celebrations, and warm moments from Kathiyawadi Village." />
+        <a className="text-link" href={instagramUrl} target="_blank" rel="noreferrer">Follow on Instagram <FaInstagram /></a>
+      </div>
+      <div className="reels-grid">
+        {reels.map(([src, title]) => (
+          <article className="reel-card" key={src}>
+            <video className="reel-video" src={src} title={title} muted loop playsInline controls preload="metadata" />
+          </article>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 function WhyChooseUs() {
   const features = [
     [ChefHat, 'Authentic Taste', 'Traditional Kathiyawadi flavours prepared with care, balance, and rich regional character.'],
@@ -1010,7 +1172,7 @@ function WhyChooseUs() {
         <h2>Choose Our Restaurant</h2>
         <p>Good food, warm hospitality, and memorable moments - that's what families remember every time they visit Kathiyawadi Village.</p>
         <div className="why-family-image">
-          <img src="/images/signature-feast.png" alt="Signature Kathiyawadi dishes served for families" />
+          <img src="/images/kv/social-spread.webp" alt="Real Kathiyawadi Village food served for families" width="1200" height="1500" loading="lazy" />
         </div>
       </div>
       <div className="why-family-grid">
@@ -1079,10 +1241,17 @@ function Gallery() {
     <section className="gallery section-pad">
       <SectionTitle eyebrow="The Village Gallery" title="A glimpse of good times." />
       <div className="gallery-grid">
-        <div className="g-food"><span>Food Photography</span></div>
-        <div className="g-family"><span>Customer Moments</span></div>
-        <div className="g-space"><span>Restaurant Interiors</span></div>
-        <div className="g-event"><span>Events</span></div>
+        {[
+          ['g-food', '/images/kv/hero-food.webp', 'Food Photography', 'Real Kathiyawadi Village food spread'],
+          ['g-family', '/images/kv/celebration-moment.webp', 'Customer Moments', 'Customer moment at Kathiyawadi Village'],
+          ['g-space', '/images/kv/social-spread.webp', 'Restaurant Dining', 'Kathiyawadi Village dining table with food'],
+          ['g-event', '/images/kv/family-meal.webp', 'Events', 'Family dining moment at Kathiyawadi Village'],
+        ].map(([className, src, label, alt]) => (
+          <div className={className} key={label}>
+            <img src={src} alt={alt} width="1200" height={src.includes('celebration') ? '1200' : '1500'} loading="lazy" />
+            <span>{label}</span>
+          </div>
+        ))}
       </div>
     </section>
   )
@@ -1159,7 +1328,7 @@ function Branch() {
           </div>
         </div>
         <div className="branch-feature">
-          <img src="/images/signature-feast.png" alt="Popular dishes" />
+          <img src="/images/kv/rice-thali.webp" alt="Real Kathiyawadi Village popular dishes" width="1200" height="1500" loading="lazy" />
           <span>Popular at {branch.name}</span>
           <h3>Village Feast & Chef Specials</h3>
         </div>
@@ -1249,7 +1418,7 @@ function LeadForm({ type }) {
       status: 'new',
     }
     persistLead(lead)
-    whatsapp(`New ${type} Enquiry\n\nLead ID: ${lead.id}\nName: ${form.name}\nMobile: ${form.mobile}\nCity: ${form.city}\n${form.budget ? `Budget: ${form.budget}\n` : ''}Message: ${form.message}`)
+    whatsapp(`New ${type} Enquiry\n\nLead ID: ${lead.id}\nName: ${form.name}\nMobile: ${form.mobile}\nCity: ${form.city}\n${form.budget ? `Budget: ${form.budget}\n` : ''}Message: ${form.message}`, type === 'Franchise' ? franchiseWA : WA)
   }
 
   return (
@@ -1288,6 +1457,13 @@ function Franchise() {
       </section>
       <section className="lead-section section-pad">
         <SectionTitle light eyebrow="Start A Conversation" title="Become a franchise partner." text="Tell us about your city and investment plan. Our expansion team will connect with you personally." />
+        <div className="franchise-contact">
+          <a href={`tel:${franchisePhone.replace(/\s/g, '')}`}><Phone /> {franchisePhone}</a>
+          <a href={`mailto:${franchiseEmail}`}><Mail /> {franchiseEmail}</a>
+          <button type="button" onClick={() => whatsapp('Hello Kathiyawadi Village, I would like to enquire about franchise opportunities.', franchiseWA)}>
+            <FaWhatsapp /> WhatsApp Franchise Team
+          </button>
+        </div>
         <LeadForm type="Franchise" />
       </section>
     </main>
@@ -1320,11 +1496,20 @@ function Careers() {
       <PageHero eyebrow="Careers" title="Build memorable hospitality with us." text="Join a team where warm service, honest effort and growth are always on the menu." />
       <section className="jobs section-pad">
         {[
-          ['Restaurant Staff', 'Service associates, hosts and cashiers'],
-          ['Kitchen Team', 'Chefs, cooks and kitchen stewards'],
-          ['Management Team', 'Restaurant and area managers'],
-          ['Corporate Team', 'Marketing, HR, finance and expansion'],
-        ].map(job => <article key={job[0]}><div><h3>{job[0]}</h3><p>{job[1]}</p></div><button className="btn outline" type="button" onClick={() => whatsapp(`Hello, I would like to apply for the ${job[0]} at Kathiyawadi Village.`)}>Apply via WhatsApp <ArrowRight /></button></article>)}
+          ['Restaurant Staff', 'Service associates, hosts and cashiers', '919875128230', '+91 98751 28230'],
+          ['Kitchen Team', 'Chefs, cooks and kitchen stewards', '919875128230', '+91 98751 28230'],
+          ['Management Team', 'Restaurant and area managers', '919875128230', '+91 98751 28230'],
+          ['Corporate Team', 'Marketing, HR, finance and expansion', '919925055330', '+91 99250 55330'],
+        ].map(([title, text, number, label]) => (
+          <article key={title}>
+            <div>
+              <h3>{title}</h3>
+              <p>{text}</p>
+              <a className="job-phone" href={`tel:+${number}`}><Phone size={15} /> {label}</a>
+            </div>
+            <button className="btn outline" type="button" onClick={() => whatsapp(`Hello, I would like to apply for the ${title} at Kathiyawadi Village.`, number)}>Apply via WhatsApp <ArrowRight /></button>
+          </article>
+        ))}
       </section>
     </main>
   )

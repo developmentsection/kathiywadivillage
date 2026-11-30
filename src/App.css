@@ -162,6 +162,21 @@ footer{padding:62px 7vw 24px;color:#eadbd1}
 .why-family-card h3{font-family:'Playfair Display',serif;font-size:1.45rem;margin:0 0 10px}
 .why-family-card p{margin:0;color:var(--muted);font-size:.85rem;line-height:1.7}
 
+.instagram-reels{background:#fffaf2}
+.instagram-reels .section-head-row{align-items:flex-end}
+.instagram-reels .section-title h2{font-size:clamp(2.5rem,4vw,4rem)}
+.reels-grid{display:grid;grid-template-columns:repeat(4,minmax(220px,290px));justify-content:center;gap:20px}
+.reel-card{background:#fff;border:1px solid #e2d2bb;border-radius:14px;overflow:hidden;box-shadow:0 18px 44px #321b1212}
+.reel-video{display:block;width:100%;aspect-ratio:9/16;object-fit:cover;background:#1f100c}
+.expansion-tabs{display:inline-flex;gap:4px;margin-bottom:42px;padding:4px;background:#23110d66;border:1px solid #efcb8352}
+.expansion-tabs button{color:#d7beb3;text-transform:uppercase;letter-spacing:.08em;background:0 0;border:0;padding:12px 18px;font-size:.68rem;font-weight:800;transition:all .2s}
+.expansion-tabs button:hover,.expansion-tabs button.active{background:var(--gold);color:var(--brown)}
+.expansion-track{gap:24px;margin-top:45px}
+.expansion-card{flex-basis:clamp(155px,15vw,220px)}
+.expansion-card h3{margin-top:15px;font-size:1.4rem}
+.jobs .job-phone{display:inline-flex;align-items:center;gap:7px;margin-top:7px;color:var(--maroon);font-size:.76rem;font-weight:800}
+.jobs .job-phone svg{color:var(--gold)}
+
 .menu-sections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .menu-section-card{background:#fff;border:1px solid #e7dccb;border-radius:22px;padding:24px;box-shadow:0 16px 40px #311b1008}
 .menu-section-head{display:flex;align-items:center;justify-content:space-between;gap:14px;padding-bottom:14px;border-bottom:1px solid #eee2cf}
@@ -209,6 +224,7 @@ footer{background:linear-gradient(115deg,#26130f,#391d16 58%,#29140f);padding:0 
 
 @media(max-width:1100px){
   .why-family{grid-template-columns:1fr}
+  .reels-grid{grid-template-columns:repeat(2,minmax(240px,320px))}
   .footer-main{grid-template-columns:1.25fr repeat(2,1fr)}
   .footer-brand-panel{grid-row:span 2}
   .footer-community{grid-column:3}
@@ -217,6 +233,8 @@ footer{background:linear-gradient(115deg,#26130f,#391d16 58%,#29140f);padding:0 
 
 @media(max-width:800px){
   .why-family-grid,.menu-sections,.sitemap-page{grid-template-columns:1fr}
+  .expansion-tabs{display:grid;grid-template-columns:1fr;width:100%;margin-bottom:30px}
+  .expansion-card{flex-basis:min(56vw,210px)}
   .footer-main{grid-template-columns:1fr 1fr}
   .footer-brand-panel,.footer-contact{grid-column:1/-1}
   .footer-brand-panel{grid-row:auto;margin-right:-7vw}
@@ -229,6 +247,7 @@ footer{background:linear-gradient(115deg,#26130f,#391d16 58%,#29140f);padding:0 
 @media(max-width:520px){
   .why-family-copy{padding:24px}
   .why-family-card{padding:24px 20px}
+  .reels-grid{grid-template-columns:minmax(0,320px)}
   .legal-card{padding:22px}
   .footer-main{grid-template-columns:1fr}
   .footer-community{grid-column:auto}
@@ -236,4 +255,33 @@ footer{background:linear-gradient(115deg,#26130f,#391d16 58%,#29140f);padding:0 
   .footer-highlights>div{width:190px;margin:0 auto;justify-content:flex-start}
   .footer-highlights>div+div{border-left:0;border-top:1px solid #ffffff12}
   .footer-highlights svg{width:22px}
+}
+
+/* Real Kathiyawadi Village photography */
+.hero{background:#25120e url('/images/sev-tameta-hero-poster.jpg') center/cover}
+.page-hero{background-image:linear-gradient(90deg,#341b15e8,#5e2423b5),url('/images/kv/hero-food.webp');background-position:50% 48%;background-size:cover}
+.signature-image img{object-position:center 45%}
+.why-family-image{border-radius:8px}
+.why-family-image img{aspect-ratio:4/3;object-position:center 44%}
+.event-card{background-image:linear-gradient(#0000,#2d1713dd),url('/images/kv/celebration-moment.webp')}
+.event-card.e2{background-image:linear-gradient(#0000,#2d1713dd),url('/images/kv/family-meal.webp');background-position:center}
+.event-card.e3{background-image:linear-gradient(#0000,#2d1713ee),url('/images/kv/social-spread.webp');background-position:center}
+.event-card.e4{background-image:linear-gradient(#0000,#2d1713dd),url('/images/kv/guest-dining.webp');background-position:center}
+.location-visual{background-image:linear-gradient(135deg,#7a292de8,#3a2019e8),url('/images/kv/starter-platter.webp')}
+.opportunity{background-image:linear-gradient(110deg,#28130ee8 0%,#401812e4 42%,#681f26e0 100%),url('/images/kv/celebration-moment.webp');background-position:center}
+.review-proof-action{grid-column:2;width:max-content;margin-top:22px}
+.gallery-grid>div{background:0 0;overflow:hidden}
+.gallery-grid>div img{display:block;width:100%;height:100%;object-fit:cover}
+.gallery-grid .g-food img{object-position:center 48%}
+.gallery-grid .g-family img{object-position:center}
+.gallery-grid .g-space img{object-position:center 42%}
+.gallery-grid .g-event img{object-position:center}
+.branch-feature img{object-position:center 45%}
+.franchise-contact{display:flex;flex-wrap:wrap;gap:10px;margin:28px 0 0}
+.franchise-contact a,.franchise-contact button{display:inline-flex;align-items:center;gap:8px;padding:13px 16px;color:#fff;background:#fff8ec12;border:1px solid #efcb8366;font-size:.78rem;font-weight:800}
+.franchise-contact svg{width:17px;height:17px;color:#efcb83}
+@media(max-width:800px){
+  .signature-image img{object-position:center 40%}
+  .review-proof-action{grid-column:auto}
+  .franchise-contact{display:grid}
 }

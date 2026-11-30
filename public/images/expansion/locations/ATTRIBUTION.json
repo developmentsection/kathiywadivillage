@@ -1,0 +1,239 @@
+﻿{
+    "value":  [
+                  {
+                      "location":  "Ahmedabad",
+                      "article":  "https://en.wikipedia.org/wiki/Sidi_Saiyyed_Mosque",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/31/Sidi_Saiyyed_Mosque%2C_Ahmedabad.jpg/330px-Sidi_Saiyyed_Mosque%2C_Ahmedabad.jpg",
+                      "title":  "Sidi Saiyyed Mosque"
+                  },
+                  {
+                      "location":  "Surat",
+                      "article":  "https://en.wikipedia.org/wiki/Surat",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/Bharthana_Althan_area.jpg/330px-Bharthana_Althan_area.jpg",
+                      "title":  "Surat"
+                  },
+                  {
+                      "location":  "Delhi",
+                      "article":  "https://en.wikipedia.org/wiki/India_Gate",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/India_Gate_%28All_India_War_Memorial%29.jpg/330px-India_Gate_%28All_India_War_Memorial%29.jpg",
+                      "title":  "India Gate"
+                  },
+                  {
+                      "location":  "Gurgaon",
+                      "article":  "https://en.wikipedia.org/wiki/Gurgaon",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d6/Cyber_City_View.jpg/330px-Cyber_City_View.jpg",
+                      "title":  "Gurgaon"
+                  },
+                  {
+                      "location":  "Chandigarh",
+                      "article":  "https://en.wikipedia.org/wiki/Open_Hand_Monument",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/05/Chandigarh_Capitol_Complex_-_Le_Corbusier_-_Open_hand_monument.jpg/330px-Chandigarh_Capitol_Complex_-_Le_Corbusier_-_Open_hand_monument.jpg",
+                      "title":  "Open Hand Monument"
+                  },
+                  {
+                      "location":  "Ludhiana",
+                      "article":  "https://en.wikipedia.org/wiki/Ludhiana",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Omaxe_Twin_Tower_%281%29.jpg/330px-Omaxe_Twin_Tower_%281%29.jpg",
+                      "title":  "Ludhiana"
+                  },
+                  {
+                      "location":  "Gangtok",
+                      "article":  "https://en.wikipedia.org/wiki/Rumtek_Monastery",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Rumtek_Monastery_alias_Dharma_Chakra_Centre_near_Gangtok%2C_East_Sikkim_09.jpg/330px-Rumtek_Monastery_alias_Dharma_Chakra_Centre_near_Gangtok%2C_East_Sikkim_09.jpg",
+                      "title":  "Rumtek Monastery"
+                  },
+                  {
+                      "location":  "Jaipur",
+                      "article":  "https://en.wikipedia.org/wiki/Hawa_Mahal",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/41/East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg/330px-East_facade_Hawa_Mahal_Jaipur_from_ground_level_%28July_2022%29_-_img_01.jpg",
+                      "title":  "Hawa Mahal"
+                  },
+                  {
+                      "location":  "Mumbai",
+                      "article":  "https://en.wikipedia.org/wiki/Gateway_of_India",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/Mumbai_03-2016_30_Gateway_of_India.jpg/330px-Mumbai_03-2016_30_Gateway_of_India.jpg",
+                      "title":  "Gateway of India"
+                  },
+                  {
+                      "location":  "Pune",
+                      "article":  "https://en.wikipedia.org/wiki/Shaniwar_Wada",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4d/Front_view_of_Shaniwar_Wada_illuminated.jpg/330px-Front_view_of_Shaniwar_Wada_illuminated.jpg",
+                      "title":  "Shaniwar Wada"
+                  },
+                  {
+                      "location":  "Nasik",
+                      "article":  "https://en.wikipedia.org/wiki/Nashik",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/NashikViewfromPandavLeni.jpg/330px-NashikViewfromPandavLeni.jpg",
+                      "title":  "Nashik"
+                  },
+                  {
+                      "location":  "Nagpur",
+                      "article":  "https://en.wikipedia.org/wiki/Deekshabhoomi",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c9/Dheekshabhoomi_in_Nagpur.jpg/330px-Dheekshabhoomi_in_Nagpur.jpg",
+                      "title":  "Deekshabhoomi"
+                  },
+                  {
+                      "location":  "Indore",
+                      "article":  "https://en.wikipedia.org/wiki/Rajwada",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Indore_Rajwada01.jpg/330px-Indore_Rajwada01.jpg",
+                      "title":  "Rajwada"
+                  },
+                  {
+                      "location":  "Raipur",
+                      "article":  "https://en.wikipedia.org/wiki/Raipur",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/19/Sri_Ram_Mandir_raipur_.jpg/330px-Sri_Ram_Mandir_raipur_.jpg",
+                      "title":  "Raipur"
+                  },
+                  {
+                      "location":  "Hyderabad",
+                      "article":  "https://en.wikipedia.org/wiki/Charminar",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/71/Charminar_Hyderabad_1.jpg/330px-Charminar_Hyderabad_1.jpg",
+                      "title":  "Charminar"
+                  },
+                  {
+                      "location":  "Bangalore",
+                      "article":  "https://en.wikipedia.org/wiki/Vidhana_Soudha",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/25/Vidhana_Soudha_2012.jpg/330px-Vidhana_Soudha_2012.jpg",
+                      "title":  "Vidhana Soudha"
+                  },
+                  {
+                      "location":  "Kolkata",
+                      "article":  "https://en.wikipedia.org/wiki/Victoria_Memorial%2C_Kolkata",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/72/Victoria_Memorial_situated_in_Kolkata.jpg/330px-Victoria_Memorial_situated_in_Kolkata.jpg",
+                      "title":  "Victoria Memorial, Kolkata"
+                  },
+                  {
+                      "location":  "Chennai",
+                      "article":  "https://en.wikipedia.org/wiki/Kapaleeshwarar_Temple",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/99/Kapaleeswarar1.jpg/330px-Kapaleeswarar1.jpg",
+                      "title":  "Kapaleeshwarar Temple"
+                  },
+                  {
+                      "location":  "Coimbatore",
+                      "article":  "https://en.wikipedia.org/wiki/Adiyogi_Shiva_bust",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/1e/Adiyogi_Shiva_steel_burst_2018.jpg/330px-Adiyogi_Shiva_steel_burst_2018.jpg",
+                      "title":  "Adiyogi Shiva bust"
+                  },
+                  {
+                      "location":  "Kutch",
+                      "article":  "https://en.wikipedia.org/wiki/Great_Rann_of_Kutch",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/65/Gujarat_Gulfs.jpg/330px-Gujarat_Gulfs.jpg",
+                      "title":  "Great Rann of Kutch"
+                  },
+                  {
+                      "location":  "Devbhoomi Dwarka",
+                      "article":  "https://en.wikipedia.org/wiki/Dwarkadhish_Temple",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/0c/Dwarakadheesh_Temple%2C_2014.jpg/330px-Dwarakadheesh_Temple%2C_2014.jpg",
+                      "title":  "Dwarkadhish Temple"
+                  },
+                  {
+                      "location":  "Porbandar",
+                      "article":  "https://en.wikipedia.org/wiki/Kirti_Mandir%2C_Porbandar",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/3/33/Birth_place_of_Mahatma_Gandhi.jpg/330px-Birth_place_of_Mahatma_Gandhi.jpg",
+                      "title":  "Kirti Mandir, Porbandar"
+                  },
+                  {
+                      "location":  "Jamnagar",
+                      "article":  "https://en.wikipedia.org/wiki/Lakhota_Lake",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d7/Lakhota_lake_Jamnagar%2C_Golden_hours.jpg/330px-Lakhota_lake_Jamnagar%2C_Golden_hours.jpg",
+                      "title":  "Lakhota Lake"
+                  },
+                  {
+                      "location":  "Junagadh",
+                      "article":  "https://en.wikipedia.org/wiki/Mahabat_Maqbara_complex",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d3/Tomb_of_Mahabat_Khan.jpg/330px-Tomb_of_Mahabat_Khan.jpg",
+                      "title":  "Mahabat Maqbara complex"
+                  },
+                  {
+                      "location":  "Gir Somnath",
+                      "article":  "https://en.wikipedia.org/wiki/Somnath_Temple",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/1/10/Somanath_mandir_%28cropped%29.jpg/330px-Somanath_mandir_%28cropped%29.jpg",
+                      "title":  "Somnath Temple"
+                  },
+                  {
+                      "location":  "Morbi",
+                      "article":  "https://en.wikipedia.org/wiki/Morbi",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Willingdon_Secretariat2_-_panoramio.jpg/330px-Willingdon_Secretariat2_-_panoramio.jpg",
+                      "title":  "Morbi"
+                  },
+                  {
+                      "location":  "Rajkot",
+                      "article":  "https://en.wikipedia.org/wiki/Rajkot",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6f/High_street_-_150_ft_Ring_road_Rajkot.jpg/330px-High_street_-_150_ft_Ring_road_Rajkot.jpg",
+                      "title":  "Rajkot"
+                  },
+                  {
+                      "location":  "Amreli",
+                      "article":  "https://en.wikipedia.org/wiki/Amreli",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/9/91/Amreli_tower.jpg/330px-Amreli_tower.jpg",
+                      "title":  "Amreli"
+                  },
+                  {
+                      "location":  "Bhavnagar",
+                      "article":  "https://en.wikipedia.org/wiki/Bhavnagar",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a3/Shri_Swaminarayan_Mandir_gate.jpg/330px-Shri_Swaminarayan_Mandir_gate.jpg",
+                      "title":  "Bhavnagar"
+                  },
+                  {
+                      "location":  "Botad",
+                      "article":  "https://en.wikipedia.org/wiki/Hanuman_temple%2C_Salangpur",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4f/Kashtabhanjan_Dev_Hanuman_Temple%2C_Salangpur.jpg/330px-Kashtabhanjan_Dev_Hanuman_Temple%2C_Salangpur.jpg",
+                      "title":  "Hanuman temple, Salangpur"
+                  },
+                  {
+                      "location":  "Mehsana",
+                      "article":  "https://en.wikipedia.org/wiki/Sun_Temple%2C_Modhera",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/73/Surya_mandhir.jpg/330px-Surya_mandhir.jpg",
+                      "title":  "Sun Temple, Modhera"
+                  },
+                  {
+                      "location":  "Gandhinagar",
+                      "article":  "https://en.wikipedia.org/wiki/Swaminarayan_Akshardham_(Gandhinagar)",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/7/77/Akshardham_Gandhinagar_Gujarat.jpg/330px-Akshardham_Gandhinagar_Gujarat.jpg",
+                      "title":  "Swaminarayan Akshardham (Gandhinagar)"
+                  },
+                  {
+                      "location":  "Anand",
+                      "article":  "https://en.wikipedia.org/wiki/Anand%2C_Gujarat",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/c/c3/Amul_Plant_at_Anand.jpg/330px-Amul_Plant_at_Anand.jpg",
+                      "title":  "Anand, Gujarat"
+                  },
+                  {
+                      "location":  "Kheda",
+                      "article":  "https://en.wikipedia.org/wiki/Swaminarayan_Mandir%2C_Vadtal",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2f/Vadtaltemple.jpg/330px-Vadtaltemple.jpg",
+                      "title":  "Swaminarayan Mandir, Vadtal"
+                  },
+                  {
+                      "location":  "Panchmahal",
+                      "article":  "https://en.wikipedia.org/wiki/Champaner-Pavagadh_Archaeological_Park",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/86/Jain_Temple%2C_Pavagadh_%28cropped%29.jpg/330px-Jain_Temple%2C_Pavagadh_%28cropped%29.jpg",
+                      "title":  "Champaner-Pavagadh Archaeological Park"
+                  },
+                  {
+                      "location":  "Vadodara",
+                      "article":  "https://en.wikipedia.org/wiki/Lakshmi_Vilas_Palace%2C_Vadodara",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/LakshmiVilas_Palace.jpg/330px-LakshmiVilas_Palace.jpg",
+                      "title":  "Lakshmi Vilas Palace, Vadodara"
+                  },
+                  {
+                      "location":  "Bharuch",
+                      "article":  "https://en.wikipedia.org/wiki/Bharuch",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a0/BrSwamitemple.JPG/330px-BrSwamitemple.JPG",
+                      "title":  "Bharuch"
+                  },
+                  {
+                      "location":  "Narmada",
+                      "article":  "https://en.wikipedia.org/wiki/Statue_of_Unity",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/0/07/Statue_of_Unity.jpg/330px-Statue_of_Unity.jpg",
+                      "title":  "Statue of Unity"
+                  },
+                  {
+                      "location":  "Navsari",
+                      "article":  "https://en.wikipedia.org/wiki/Navsari",
+                      "image":  "https://upload.wikimedia.org/wikipedia/commons/thumb/8/8f/Busyudhana.jpg/330px-Busyudhana.jpg",
+                      "title":  "Navsari"
+                  }
+              ],
+    "Count":  39
+}
