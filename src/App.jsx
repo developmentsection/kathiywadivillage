@@ -750,7 +750,7 @@ function Footer() {
         </div>
         <div className="developer-credit">
           Designed &amp; Developed by
-          <a href="https://apfpsolutions.com/" target="_blank" rel="noreferrer">APFPSOLUTIONS.COM</a>
+          <a href="https://apfpsolutions.com/" target="_blank" rel="noreferrer">APFP Universal</a>
         </div>
       </footer>
       <div className="mobile-bar">
