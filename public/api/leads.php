@@ -2,17 +2,25 @@
 /**
  * Kathiyawadi Village – lead capture + owner dashboard API (runs on Hostinger).
  *
- * Settings (database + owner login) live in kv-config.php, which sits OUTSIDE
- * public_html so it is never web-accessible and never in GitHub:
- *   domains/kathiyawadivillage.com/kv-config.php
- * See kv-config.example.php in the repository for the format.
+ * Zero-setup by default: leads are stored in a SQLite database file that this
+ * script creates OUTSIDE public_html (domains/kathiyawadivillage.com/kv-data/),
+ * so it is never web-accessible and Git deploys never touch it.
+ *
+ * The owner account is created once from /lead-dashboard using the one-time
+ * setup code (only its SHA-256 hash is stored here). After that, the setup
+ * action is permanently disabled.
+ *
+ * Optional: to use a MySQL database instead, place kv-config.php next to
+ * public_html (see kv-config.example.php).
  *
  * Actions (?action=...):
- *   create  POST  public   – save a booking/enquiry lead
- *   login   POST  public   – owner email + password -> session token
- *   list    GET   owner    – all leads, newest first
- *   status  POST  owner    – change a lead's status
- *   import  POST  owner    – bulk import leads (from a CSV export)
+ *   setup_status GET   public  – does the owner account still need creating?
+ *   setup        POST  public  – one-time: setup code + email + password
+ *   create       POST  public  – save a booking/enquiry lead
+ *   login        POST  public  – owner email + password -> session token
+ *   list         GET   owner   – all leads, newest first
+ *   status       POST  owner   – change a lead's status
+ *   import       POST  owner   – bulk import leads (from a CSV export)
  */
 
 declare(strict_types=1);
@@ -21,10 +29,12 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
+const SETUP_CODE_SHA256 = 'f428520009d5c50c06c8430333f42dc9880b423d93d3f91ef7db9c1c7514886c';
 const STATUSES = ['new', 'contacted', 'confirmed', 'closed'];
 const TOKEN_TTL = 12 * 3600;          // owner stays signed in for 12 hours
 const MAX_LEADS_PER_HOUR = 30;        // per visitor IP
 const MAX_LOGIN_ATTEMPTS = 10;        // per IP per 15 minutes
+const MIN_PASSWORD_LENGTH = 10;
 
 function respond(int $code, array $body): never
 {
@@ -38,29 +48,34 @@ function fail(int $code, string $message): never
     respond($code, ['error' => $message]);
 }
 
+function data_dir(): string
+{
+    // public_html/api/leads.php -> domains/kathiyawadivillage.com/kv-data
+    return getenv('KV_DATA_DIR') ?: dirname(__DIR__, 2) . '/kv-data';
+}
+
 function load_config(): array
 {
-    $candidates = array_filter([
-        getenv('KV_CONFIG') ?: null,                 // local testing only
-        dirname(__DIR__, 2) . '/kv-config.php',      // next to public_html (Hostinger)
-    ]);
-    foreach ($candidates as $file) {
-        if (is_file($file)) {
-            $config = require $file;
-            if (is_array($config)) {
-                return $config;
-            }
+    $file = getenv('KV_CONFIG') ?: dirname(__DIR__, 2) . '/kv-config.php';
+    if (is_file($file)) {
+        $config = require $file;
+        if (is_array($config)) {
+            return $config;
         }
     }
-    fail(503, 'The lead system is not set up yet. Add kv-config.php on the server.');
+    $dir = data_dir();
+    if (!is_dir($dir) && !@mkdir($dir, 0700, true)) {
+        error_log("KV leads: cannot create $dir");
+        fail(503, 'The lead system could not create its data folder on the server.');
+    }
+    if (!is_file("$dir/.htaccess")) {
+        @file_put_contents("$dir/.htaccess", "Require all denied\nDeny from all\n");
+    }
+    return ['dsn' => "sqlite:$dir/leads.sqlite"];
 }
 
 function db(array $config): PDO
 {
-    static $pdo = null;
-    if ($pdo) {
-        return $pdo;
-    }
     $dsn = $config['dsn'] ?? sprintf(
         'mysql:host=%s;dbname=%s;charset=utf8mb4',
         $config['db_host'] ?? 'localhost',
@@ -73,11 +88,15 @@ function db(array $config): PDO
         ]);
     } catch (PDOException $e) {
         error_log('KV leads DB connection failed: ' . $e->getMessage());
-        fail(503, 'Could not connect to the database. Check kv-config.php.');
+        fail(503, 'Could not open the lead database on the server.');
     }
 
-    $mysql = $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
-    $tableOptions = $mysql ? ' DEFAULT CHARSET=utf8mb4' : '';
+    $mysql = is_mysql($pdo);
+    if (!$mysql) {
+        $pdo->exec('PRAGMA journal_mode = WAL');
+        $pdo->exec('PRAGMA busy_timeout = 5000');
+    }
+    $opts = $mysql ? ' DEFAULT CHARSET=utf8mb4' : '';
     $pdo->exec('CREATE TABLE IF NOT EXISTS kv_leads (
         id VARCHAR(64) PRIMARY KEY,
         type VARCHAR(60) NOT NULL,
@@ -94,11 +113,15 @@ function db(array $config): PDO
         request TEXT,
         status VARCHAR(20) NOT NULL,
         ip_hash VARCHAR(64)
-    )' . $tableOptions);
+    )' . $opts);
     $pdo->exec('CREATE TABLE IF NOT EXISTS kv_login_attempts (
         ip_hash VARCHAR(64) NOT NULL,
         attempted_at INTEGER NOT NULL
-    )' . $tableOptions);
+    )' . $opts);
+    $pdo->exec('CREATE TABLE IF NOT EXISTS kv_settings (
+        name VARCHAR(40) PRIMARY KEY,
+        value TEXT NOT NULL
+    )' . $opts);
     return $pdo;
 }
 
@@ -107,16 +130,60 @@ function is_mysql(PDO $pdo): bool
     return $pdo->getAttribute(PDO::ATTR_DRIVER_NAME) === 'mysql';
 }
 
-function ip_hash(array $config): string
+function setting(PDO $pdo, string $name): ?string
 {
-    $ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
-    return hash('sha256', $ip . '|' . ($config['db_pass'] ?? '') . '|kv-ip');
+    $stmt = $pdo->prepare('SELECT value FROM kv_settings WHERE name = ?');
+    $stmt->execute([$name]);
+    $value = $stmt->fetchColumn();
+    return $value === false ? null : (string) $value;
 }
 
-function signing_key(array $config): string
+function set_setting(PDO $pdo, string $name, string $value): void
+{
+    $sql = is_mysql($pdo)
+        ? 'INSERT INTO kv_settings (name, value) VALUES (?, ?) ON DUPLICATE KEY UPDATE value = VALUES(value)'
+        : 'INSERT INTO kv_settings (name, value) VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value';
+    $pdo->prepare($sql)->execute([$name, $value]);
+}
+
+function secret(PDO $pdo): string
+{
+    $secret = setting($pdo, 'secret');
+    if (!$secret) {
+        $secret = bin2hex(random_bytes(32));
+        set_setting($pdo, 'secret', $secret);
+    }
+    return $secret;
+}
+
+/** Owner credentials: kv-config.php (if it sets them) or the one-time setup. */
+function owner(array $config, PDO $pdo): ?array
+{
+    if (!empty($config['owner_email']) && !empty($config['owner_password'])) {
+        return ['email' => strtolower(trim($config['owner_email'])), 'plain' => (string) $config['owner_password']];
+    }
+    $email = setting($pdo, 'owner_email');
+    $hash = setting($pdo, 'owner_password_hash');
+    return $email && $hash ? ['email' => $email, 'hash' => $hash] : null;
+}
+
+function password_matches(array $owner, string $password): bool
+{
+    return isset($owner['hash'])
+        ? password_verify($password, $owner['hash'])
+        : hash_equals($owner['plain'], $password);
+}
+
+function ip_hash(PDO $pdo): string
+{
+    $ip = $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? 'unknown';
+    return hash('sha256', $ip . '|' . secret($pdo));
+}
+
+function signing_key(array $owner, PDO $pdo): string
 {
     // Changing the owner password signs everyone out.
-    return hash('sha256', ($config['owner_password'] ?? '') . '|' . ($config['db_pass'] ?? '') . '|kv-token', true);
+    return hash('sha256', secret($pdo) . '|' . ($owner['hash'] ?? $owner['plain']), true);
 }
 
 function b64url(string $data): string
@@ -124,27 +191,40 @@ function b64url(string $data): string
     return rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
 }
 
-function make_token(array $config, string $email): array
+function make_token(array $owner, PDO $pdo): array
 {
     $expires = time() + TOKEN_TTL;
-    $payload = b64url(json_encode(['e' => $email, 'x' => $expires]));
-    $signature = b64url(hash_hmac('sha256', $payload, signing_key($config), true));
-    return ['token' => "$payload.$signature", 'expiresAt' => $expires * 1000, 'email' => $email];
+    $payload = b64url(json_encode(['e' => $owner['email'], 'x' => $expires]));
+    $signature = b64url(hash_hmac('sha256', $payload, signing_key($owner, $pdo), true));
+    return ['token' => "$payload.$signature", 'expiresAt' => $expires * 1000, 'email' => $owner['email']];
 }
 
-function require_owner(array $config): void
+function require_owner(array $config, PDO $pdo): void
 {
-    $token = $_SERVER['HTTP_X_KV_TOKEN'] ?? '';
-    $parts = explode('.', $token);
-    if (count($parts) !== 2) {
+    $owner = owner($config, $pdo);
+    $parts = explode('.', $_SERVER['HTTP_X_KV_TOKEN'] ?? '');
+    if (!$owner || count($parts) !== 2) {
         fail(401, 'Please sign in to view leads.');
     }
     [$payload, $signature] = $parts;
-    $expected = b64url(hash_hmac('sha256', $payload, signing_key($config), true));
+    $expected = b64url(hash_hmac('sha256', $payload, signing_key($owner, $pdo), true));
     $data = json_decode((string) base64_decode(strtr($payload, '-_', '+/')), true);
     if (!hash_equals($expected, $signature) || !is_array($data) || ($data['x'] ?? 0) < time()) {
         fail(401, 'Your session expired. Please sign in again.');
     }
+}
+
+function too_many_attempts(PDO $pdo, string $ipHash): bool
+{
+    $pdo->prepare('DELETE FROM kv_login_attempts WHERE attempted_at < ?')->execute([time() - 900]);
+    $count = $pdo->prepare('SELECT COUNT(*) FROM kv_login_attempts WHERE ip_hash = ?');
+    $count->execute([$ipHash]);
+    return (int) $count->fetchColumn() >= MAX_LOGIN_ATTEMPTS;
+}
+
+function record_attempt(PDO $pdo, string $ipHash): void
+{
+    $pdo->prepare('INSERT INTO kv_login_attempts (ip_hash, attempted_at) VALUES (?, ?)')->execute([$ipHash, time()]);
 }
 
 function body(): array
@@ -163,10 +243,7 @@ function clean($value, int $max): ?string
         return null;
     }
     $text = trim(preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u', '', (string) $value) ?? '');
-    if ($text === '') {
-        return null;
-    }
-    return mb_substr($text, 0, $max);
+    return $text === '' ? null : mb_substr($text, 0, $max);
 }
 
 function normalize_lead(array $in): ?array
@@ -242,11 +319,37 @@ $config = load_config();
 $pdo = db($config);
 
 switch ($action) {
+    case 'setup_status': {
+        respond(200, ['needsSetup' => owner($config, $pdo) === null]);
+    }
+
+    case 'setup': {
+        if ($method !== 'POST') fail(405, 'Use POST.');
+        if (owner($config, $pdo) !== null) fail(409, 'The owner account already exists. Please sign in.');
+        $ipHash = ip_hash($pdo);
+        if (too_many_attempts($pdo, $ipHash)) fail(429, 'Too many attempts. Wait 15 minutes and try again.');
+
+        $data = body();
+        $code = strtoupper(trim((string) ($data['code'] ?? '')));
+        if (!hash_equals(SETUP_CODE_SHA256, hash('sha256', $code))) {
+            record_attempt($pdo, $ipHash);
+            fail(401, 'That setup code is not correct.');
+        }
+        $email = strtolower(trim((string) ($data['email'] ?? '')));
+        $password = (string) ($data['password'] ?? '');
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) fail(422, 'Enter a valid email address.');
+        if (mb_strlen($password) < MIN_PASSWORD_LENGTH) fail(422, 'Choose a password of at least ' . MIN_PASSWORD_LENGTH . ' characters.');
+
+        set_setting($pdo, 'owner_email', $email);
+        set_setting($pdo, 'owner_password_hash', password_hash($password, PASSWORD_DEFAULT));
+        respond(201, make_token(owner($config, $pdo), $pdo));
+    }
+
     case 'create': {
         if ($method !== 'POST') fail(405, 'Use POST.');
         $data = body();
         if (!empty($data['website'])) respond(200, ['ok' => true]); // honeypot: bots fill hidden fields
-        $ipHash = ip_hash($config);
+        $ipHash = ip_hash($pdo);
         $recent = $pdo->prepare('SELECT COUNT(*) FROM kv_leads WHERE ip_hash = ? AND received_at > ?');
         $recent->execute([$ipHash, time() - 3600]);
         if ((int) $recent->fetchColumn() >= MAX_LEADS_PER_HOUR) fail(429, 'Too many requests. Please try again later.');
@@ -258,49 +361,41 @@ switch ($action) {
 
     case 'login': {
         if ($method !== 'POST') fail(405, 'Use POST.');
-        $ipHash = ip_hash($config);
-        $pdo->prepare('DELETE FROM kv_login_attempts WHERE attempted_at < ?')->execute([time() - 900]);
-        $count = $pdo->prepare('SELECT COUNT(*) FROM kv_login_attempts WHERE ip_hash = ?');
-        $count->execute([$ipHash]);
-        if ((int) $count->fetchColumn() >= MAX_LOGIN_ATTEMPTS) fail(429, 'Too many sign-in attempts. Wait 15 minutes and try again.');
+        $owner = owner($config, $pdo);
+        if (!$owner) fail(409, 'The owner account has not been created yet.');
+        $ipHash = ip_hash($pdo);
+        if (too_many_attempts($pdo, $ipHash)) fail(429, 'Too many sign-in attempts. Wait 15 minutes and try again.');
 
         $data = body();
         $email = strtolower(trim((string) ($data['email'] ?? '')));
         $password = (string) ($data['password'] ?? '');
-        $ownerEmail = strtolower(trim((string) ($config['owner_email'] ?? '')));
-        $ownerPassword = (string) ($config['owner_password'] ?? '');
-
-        $ok = $ownerEmail !== '' && $ownerPassword !== ''
-            && hash_equals($ownerEmail, $email)
-            && hash_equals($ownerPassword, $password);
-        if (!$ok) {
-            $pdo->prepare('INSERT INTO kv_login_attempts (ip_hash, attempted_at) VALUES (?, ?)')->execute([$ipHash, time()]);
+        if (!hash_equals($owner['email'], $email) || !password_matches($owner, $password)) {
+            record_attempt($pdo, $ipHash);
             fail(401, 'Incorrect email or password.');
         }
         $pdo->prepare('DELETE FROM kv_login_attempts WHERE ip_hash = ?')->execute([$ipHash]);
-        respond(200, make_token($config, $ownerEmail));
+        respond(200, make_token($owner, $pdo));
     }
 
     case 'list': {
-        require_owner($config);
+        require_owner($config, $pdo);
         $rows = $pdo->query('SELECT * FROM kv_leads ORDER BY created_at DESC')->fetchAll();
         respond(200, ['leads' => array_map('to_client', $rows)]);
     }
 
     case 'status': {
         if ($method !== 'POST') fail(405, 'Use POST.');
-        require_owner($config);
+        require_owner($config, $pdo);
         $data = body();
         $status = (string) ($data['status'] ?? '');
         if (!in_array($status, STATUSES, true)) fail(422, 'Unknown status.');
-        $stmt = $pdo->prepare('UPDATE kv_leads SET status = ? WHERE id = ?');
-        $stmt->execute([$status, (string) ($data['id'] ?? '')]);
+        $pdo->prepare('UPDATE kv_leads SET status = ? WHERE id = ?')->execute([$status, (string) ($data['id'] ?? '')]);
         respond(200, ['ok' => true]);
     }
 
     case 'import': {
         if ($method !== 'POST') fail(405, 'Use POST.');
-        require_owner($config);
+        require_owner($config, $pdo);
         $leads = body()['leads'] ?? null;
         if (!is_array($leads) || count($leads) > 20000) fail(422, 'Send up to 20,000 leads at a time.');
         $added = 0;

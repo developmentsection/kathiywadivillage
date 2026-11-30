@@ -146,3 +146,14 @@ export function parseLeadsCsv(text) {
   }
   return data.map(cells => Object.fromEntries(keys.map((key, index) => [key, cells[index] ?? '']).filter(([key]) => key)))
 }
+
+export async function ownerNeedsSetup() {
+  const data = await call('setup_status')
+  return Boolean(data.needsSetup)
+}
+
+export async function ownerSetup(code, email, password) {
+  const session = await call('setup', { method: 'POST', body: { code, email, password } })
+  localStorage.setItem(SESSION_KEY, JSON.stringify(session))
+  return session
+}

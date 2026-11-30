@@ -1,5 +1,6 @@
 <?php
 /*
+ * OPTIONAL – only needed if you want MySQL instead of the built-in SQLite file.
  * Kathiyawadi Village – server settings for the lead system.
  *
  * HOW TO USE (one time, in Hostinger hPanel):

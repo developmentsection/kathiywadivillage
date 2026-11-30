@@ -37,6 +37,8 @@ import {
   fetchOwnerLeads,
   getOwnerSession,
   importOwnerLeads,
+  ownerNeedsSetup,
+  ownerSetup,
   ownerSignIn,
   ownerSignOut,
   parseLeadsCsv,
@@ -1594,7 +1596,18 @@ function LeadDashboard() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [notice, setNotice] = useState('')
+  const [needsSetup, setNeedsSetup] = useState(false)
+  const [setupForm, setSetupForm] = useState({ code: '', confirm: '' })
   const importInputRef = useRef(null)
+
+  useEffect(() => {
+    if (session) return undefined
+    let active = true
+    ownerNeedsSetup()
+      .then(value => { if (active) setNeedsSetup(value) })
+      .catch(setupError => { if (active) setError(setupError.message) })
+    return () => { active = false }
+  }, [session])
   const [filters, setFilters] = useState({
     location: 'all',
     type: 'all',
@@ -1677,6 +1690,26 @@ function LeadDashboard() {
     }
   }
 
+  const createOwner = async e => {
+    e.preventDefault()
+    setError('')
+    if (credentials.password !== setupForm.confirm) {
+      setError('The two passwords do not match.')
+      return
+    }
+    setLoading(true)
+    try {
+      setSession(await ownerSetup(setupForm.code, credentials.email, credentials.password))
+      setCredentials(current => ({ ...current, password: '' }))
+      setSetupForm({ code: '', confirm: '' })
+      setNeedsSetup(false)
+    } catch (setupError) {
+      setError(setupError.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
   const logout = () => {
     ownerSignOut()
     setSession(null)
@@ -1744,6 +1777,26 @@ function LeadDashboard() {
     } catch (statusError) {
       setError(statusError.message)
     }
+  }
+
+  if (!session && needsSetup) {
+    return (
+      <main>
+        <PageHero eyebrow="Private Owner Access" title="Create your owner account." text="One-time setup. After this, only this email and password can open the lead dashboard." />
+        <section className="admin-login section-pad">
+          <form className="admin-login-card" onSubmit={createOwner}>
+            <LogIn />
+            <h2>Owner Setup</h2>
+            <label><span>Setup Code</span><input required autoComplete="off" value={setupForm.code} onChange={e => setSetupForm({ ...setupForm, code: e.target.value })} placeholder="KV-XXXXXX-XXXXXX-XXXXXX-XXXXXX" /></label>
+            <label><span>Email</span><input required type="email" value={credentials.email} onChange={e => setCredentials({ ...credentials, email: e.target.value })} /></label>
+            <label><span>Choose a Password</span><input required minLength={10} type="password" autoComplete="new-password" value={credentials.password} onChange={e => setCredentials({ ...credentials, password: e.target.value })} /></label>
+            <label><span>Repeat Password</span><input required minLength={10} type="password" autoComplete="new-password" value={setupForm.confirm} onChange={e => setSetupForm({ ...setupForm, confirm: e.target.value })} /></label>
+            {error && <p className="booking-error" role="alert">{error}</p>}
+            <button className="btn solid" type="submit" disabled={loading}>{loading ? 'Creating...' : 'Create Owner Account'}</button>
+          </form>
+        </section>
+      </main>
+    )
   }
 
   if (!session) {

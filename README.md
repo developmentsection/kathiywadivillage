@@ -20,10 +20,13 @@ pulls the `hostinger` branch into `public_html` (never connect it to `main`).
   the lead through `public/api/leads.php` into a MySQL database on Hostinger.
 - `/lead-dashboard` is the private Owner Dashboard: sign in, filter, change status,
   download CSV, and import CSV.
-- Database and owner login live in `kv-config.php`, placed **outside** `public_html`
-  (in `domains/kathiyawadivillage.com/`). Copy `kv-config.example.php` for the
-  format. It is git-ignored; never commit the real file.
-- Tables (`kv_leads`, `kv_login_attempts`) are created automatically on first use.
+- **Zero setup:** the API stores leads in a SQLite file it creates itself in
+  `domains/kathiyawadivillage.com/kv-data/` (outside `public_html`, so it is not
+  web-accessible and Git deploys never touch it).
+- **Owner account:** created once at `/lead-dashboard` with the one-time setup
+  code (only its SHA-256 hash is in `leads.php`). After that, setup is disabled.
+- Optional: to use MySQL instead, put a `kv-config.php` next to `public_html`
+  (format in `kv-config.example.php`; git-ignored, never commit the real one).
 
 ## Optional: deploy from this computer
 
