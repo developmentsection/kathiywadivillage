@@ -123,6 +123,9 @@ const branches = [
     wa: '919173356617',
     mapQuery: '6XR9+3C2, Shivraj Sinh Rd, Dwarka, Gujarat 361335',
     reviewQuery: 'Kathiyawadi Village, 6XR9+3C2, Shivraj Sinh Rd, Dwarka, Gujarat 361335',
+    // Exact Google Maps listing (shared by the owner)
+    mapsUrl: 'https://maps.app.goo.gl/tP2imCTBjq539KV89',
+    coordinates: '22.2401254,68.9684769',
   },
   {
     slug: 'new-jersey-usa',
@@ -554,10 +557,13 @@ const legalPages = {
 const whatsapp = (text, number = WA) =>
   window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
 
+// A branch can set `coordinates` (exact pin) and `mapsUrl` (its Google listing);
+// otherwise Google Maps searches by address text.
 const directionsLink = branch =>
-  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(branch.mapQuery || branch.address)}`
+  `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(branch.coordinates || branch.mapQuery || branch.address)}`
 
 const reviewsLink = branch =>
+  branch.mapsUrl ||
   `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(branch.reviewQuery || branch.mapQuery || branch.address)}`
 
 const allReviewsLink = 'https://www.google.com/maps/search/?api=1&query=Kathiyawadi%20Village%20Multi%20Cuisine%20Restaurant'
