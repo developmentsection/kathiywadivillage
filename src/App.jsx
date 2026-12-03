@@ -1005,7 +1005,7 @@ function Home() {
 
       <section className="signature">
         <div className="signature-image">
-          <img src="/images/kv/hero-food.webp" alt="Real Kathiyawadi Village thali and sabji spread" width="1200" height="1500" />
+          <img src="/images/kv/village-feast.webp" alt="Kathiyawadi Village signature paneer sabji with naan" width="1024" height="1280" />
           <div className="dish-badge"><span>Must try</span><b>Village Feast</b></div>
         </div>
         <div className="signature-copy">
@@ -1255,7 +1255,7 @@ function Gallery() {
       <SectionTitle eyebrow="The Village Gallery" title="A glimpse of good times." />
       <div className="gallery-grid">
         {[
-          ['g-food', '/images/kv/hero-food.webp', 'Food Photography', 'Real Kathiyawadi Village food spread'],
+          ['g-food', '/images/kv/village-feast.webp', 'Food Photography', 'Kathiyawadi Village signature paneer sabji with naan'],
           ['g-family', '/images/kv/celebration-moment.webp', 'Customer Moments', 'Customer moment at Kathiyawadi Village'],
           ['g-space', '/images/kv/social-spread.webp', 'Restaurant Dining', 'Kathiyawadi Village dining table with food'],
           ['g-event', '/images/kv/family-meal.webp', 'Events', 'Family dining moment at Kathiyawadi Village'],

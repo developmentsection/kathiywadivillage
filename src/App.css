@@ -259,7 +259,7 @@ footer{background:linear-gradient(115deg,#26130f,#391d16 58%,#29140f);padding:0 
 
 /* Real Kathiyawadi Village photography */
 .hero{background:#25120e url('/images/sev-tameta-hero-poster.jpg') center/cover}
-.page-hero{background-image:linear-gradient(90deg,#341b15e8,#5e2423b5),url('/images/kv/hero-food.webp');background-position:50% 48%;background-size:cover}
+.page-hero{background-image:linear-gradient(90deg,#341b15e8,#5e2423b5),url('/images/kv/village-feast.webp');background-position:50% 48%;background-size:cover}
 .signature-image img{object-position:center 45%}
 .why-family-image{border-radius:8px}
 .why-family-image img{aspect-ratio:4/3;object-position:center 44%}
