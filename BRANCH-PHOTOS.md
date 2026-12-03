@@ -34,3 +34,17 @@ All folders currently hold the same sample photos from the December 2026 shoot.
 saved under the same file name, and pushed — the site updates automatically.
 
 Labels and the one-line descriptions are in `branchPhotoSlots` in `src/App.jsx`.
+
+## Branches with their own photo set
+
+A branch can list its own photos instead of the six standard slots, via
+`interiorPhotos` on the branch in `src/App.jsx` (`file`, `label`, `text`, and
+optional `size: 'big'` or `'wide'`). The same branch can also set `heroImage`
+(top banner), `heroPosition` (which part of the photo shows) and `cardImage`.
+
+| Branch | Photos (real, from the owner) |
+|---|---|
+| Manjalpur | main-hall, window-booth, garden-view, long-tables, group-dining, booth-by-window |
+| Waghodia | main-hall, lantern-interiors, family-seating, jaali-booths, booth-seating, cosy-corner, long-tables, private-booth, dining-area, group-tables |
+
+These are stored at original resolution (WebP), unedited.

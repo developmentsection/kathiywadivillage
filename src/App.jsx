@@ -91,7 +91,18 @@ const branches = [
   },
   {
     slug: 'manjalpur',
-    cardImage: '/images/v2/loc-manjalpur.webp',
+    cardImage: '/images/branches/manjalpur/main-hall.webp',
+    heroImage: '/images/branches/manjalpur/main-hall.webp',
+    heroPosition: 'center 32%',
+    // Real Manjalpur photos (size: 'big' = large tile, 'wide' = two columns)
+    interiorPhotos: [
+      { file: 'main-hall', label: 'Main Dining Hall', text: 'Long, bright hall with cushioned chairs and family tables.', size: 'big' },
+      { file: 'window-booth', label: 'Window-side Booth', text: 'Private booth seating beside the big glass windows.' },
+      { file: 'garden-view', label: 'Garden-view Tables', text: 'Tables for four overlooking the green outdoors.' },
+      { file: 'long-tables', label: 'Long Family Tables', text: 'Rows of tables that join easily for big families.' },
+      { file: 'group-dining', label: 'Group Dining', text: 'Booths and chairs together for get-togethers and parties.' },
+      { file: 'booth-by-window', label: 'Booth by the Window', text: 'Cosy wooden booths with a view of the trees.' },
+    ],
     dishImage: '/images/v2/dish-manjalpur.webp',
     name: 'Manjalpur',
     capacity: '100+',
@@ -103,7 +114,22 @@ const branches = [
   },
   {
     slug: 'waghodia',
-    cardImage: '/images/v2/loc-waghodia.webp',
+    cardImage: '/images/branches/waghodia/main-hall.webp',
+    heroImage: '/images/branches/waghodia/main-hall.webp',
+    heroPosition: 'center 50%',
+    // Real Waghodia photos (size: 'big' = large tile, 'wide' = two columns)
+    interiorPhotos: [
+      { file: 'main-hall', label: 'Main Dining Hall', text: 'Warm lantern lighting, jaali screens and spacious seating.', size: 'big' },
+      { file: 'lantern-interiors', label: 'Lantern-lit Interiors', text: 'Soft pendant lights and earthy, village-inspired decor.' },
+      { file: 'family-seating', label: 'Family Seating', text: 'Comfortable sofas and tables for relaxed family meals.' },
+      { file: 'jaali-booths', label: 'Jaali Partition Booths', text: 'Carved jaali partitions give every table its own space.', size: 'wide' },
+      { file: 'booth-seating', label: 'Booth Seating', text: 'Long upholstered booths for families and groups.' },
+      { file: 'cosy-corner', label: 'Cosy Corners', text: 'Quieter tables tucked under woven lanterns.' },
+      { file: 'long-tables', label: 'Long Dining Tables', text: 'Tables that join together for big celebrations.' },
+      { file: 'private-booth', label: 'Private Booth Corner', text: 'A semi-private booth framed by a carved jaali.' },
+      { file: 'dining-area', label: 'Spacious Dining Area', text: 'Plenty of room between tables for easy movement.', size: 'wide' },
+      { file: 'group-tables', label: 'Group Tables', text: 'Ready for birthdays, kitty parties and get-togethers.', mobileWide: true },
+    ],
     dishImage: '/images/v2/dish-waghodia.webp',
     name: 'Waghodia',
     capacity: '140+',
@@ -1327,9 +1353,9 @@ function Gallery() {
 }
 
 // `image` optionally replaces the shared banner photo for one page (e.g. a branch).
-function PageHero({ eyebrow, title, text, image }) {
+function PageHero({ eyebrow, title, text, image, position = 'center 55%' }) {
   const style = image
-    ? { backgroundImage: `linear-gradient(90deg,#341b15e8,#5e2423b5),url('${image}')`, backgroundPosition: 'center 55%' }
+    ? { backgroundImage: `linear-gradient(90deg,#2a130ff2 0%,#341b15d9 45%,#5e242399 100%),url('${image}')`, backgroundPosition: position }
     : undefined
   return <section className="page-hero" style={style}><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p></section>
 }
@@ -1396,7 +1422,8 @@ const branchPhotoSlots = [
 
 function BranchInterior({ branch }) {
   const [open, setOpen] = useState(null)
-  const photos = branchPhotoSlots.map(slot => ({ ...slot, src: `/images/branches/${branch.slug}/${slot.file}.webp` }))
+  const custom = Boolean(branch.interiorPhotos?.length)
+  const photos = (branch.interiorPhotos || branchPhotoSlots).map(slot => ({ ...slot, src: `/images/branches/${branch.slug}/${slot.file}.webp` }))
 
   useEffect(() => {
     if (open === null) return undefined
@@ -1419,12 +1446,16 @@ function BranchInterior({ branch }) {
         <SectionTitle
           eyebrow="Inside the restaurant"
           title={`Take a look inside ${branch.name}.`}
-          text={`See the reception, dining hall and seating before you visit. ${branch.capacity.includes('+') ? `Seats ${branch.capacity} guests.` : ''}`}
+          text={`${custom ? 'See the dining hall and seating before you visit.' : 'See the reception, dining hall and seating before you visit.'} ${branch.capacity.includes('+') ? `Seats ${branch.capacity} guests.` : ''}`}
         />
       </div>
-      <div className="interior-grid">
+      <div className={`interior-grid${custom ? ' custom' : ''}`}>
         {photos.map((photo, index) => (
-          <button type="button" className={`interior-tile t${index + 1}`} key={photo.file} onClick={() => setOpen(index)} aria-label={`Open ${photo.label} photo`}>
+          <button
+            type="button"
+            className={custom
+              ? `interior-tile${photo.size ? ` ${photo.size}` : ''}${photo.mobileWide || (index === photos.length - 1 && photos.filter(item => item.size !== 'big').length % 2 === 1) ? ' mobile-wide' : ''}`
+              : `interior-tile t${index + 1}`} key={photo.file} onClick={() => setOpen(index)} aria-label={`Open ${photo.label} photo`}>
             <img src={photo.src} alt={`${photo.label} at Kathiyawadi Village ${branch.name}`} loading="lazy" />
             <span className="interior-caption"><b>{photo.label}</b><small>{photo.text}</small></span>
           </button>
@@ -1450,7 +1481,7 @@ function Branch() {
   const branch = branches.find(item => item.slug === slug) || branches[0]
   return (
     <main>
-      <PageHero eyebrow={`${branch.tag} - ${capacityLabel(branch)}`} title={`Kathiyawadi Village ${branch.name}`} text={`Perfect for family dining, birthday parties and group celebrations in ${branch.name}.`} image={branch.heroImage} />
+      <PageHero eyebrow={`${branch.tag} - ${capacityLabel(branch)}`} title={`Kathiyawadi Village ${branch.name}`} text={`Perfect for family dining, birthday parties and group celebrations in ${branch.name}.`} image={branch.heroImage} position={branch.heroPosition} />
       <section className="branch-grid section-pad">
         <div className="branch-details">
           <h2>Plan your visit</h2>

@@ -404,3 +404,12 @@ footer{background:linear-gradient(115deg,#26130f,#391d16 58%,#29140f);padding:0 
 @media(max-width:520px){
   .services .service-card:first-child{grid-column:auto}
 }
+
+/* Branch photo galleries with their own layout (e.g. Manjalpur, Waghodia) */
+.interior-grid.custom .interior-tile.big{grid-column:span 2;grid-row:span 2}
+.interior-grid.custom .interior-tile.big .interior-caption b{font-size:1.6rem}
+.interior-grid.custom .interior-tile.wide{grid-column:span 2}
+@media(max-width:1000px){
+  .interior-grid.custom .interior-tile.wide{grid-column:span 1}
+  .interior-grid.custom .interior-tile.mobile-wide{grid-column:span 2}
+}
