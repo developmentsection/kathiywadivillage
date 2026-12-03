@@ -265,7 +265,6 @@ footer{background:linear-gradient(115deg,#26130f,#391d16 58%,#29140f);padding:0 
 .why-family-image img{aspect-ratio:4/3;object-position:center 44%}
 .event-card{background-image:linear-gradient(#0000,#2d1713dd),url('/images/kv/celebration-moment.webp')}
 .event-card.e2{background-image:linear-gradient(#0000,#2d1713dd),url('/images/kv/family-meal.webp');background-position:center}
-.event-card.e3{background-image:linear-gradient(#0000,#2d1713ee),url('/images/kv/social-spread.webp');background-position:center}
 .event-card.e4{background-image:linear-gradient(#0000,#2d1713dd),url('/images/kv/guest-dining.webp');background-position:center}
 .location-visual{background-image:linear-gradient(135deg,#7a292de8,#3a2019e8),url('/images/kv/starter-platter.webp')}
 .opportunity{background-image:linear-gradient(110deg,#28130ee8 0%,#401812e4 42%,#681f26e0 100%),url('/images/kv/celebration-moment.webp');background-position:center}
