@@ -47,3 +47,14 @@ jobs:
           publish_branch: hostinger
           force_orphan: true
           commit_message: "Build from ${{ github.sha }}"
+
+      - name: Tell Hostinger to deploy the new build
+        env:
+          HOSTINGER_WEBHOOK: ${{ secrets.HOSTINGER_WEBHOOK }}
+        run: |
+          if [ -z "$HOSTINGER_WEBHOOK" ]; then
+            echo "No HOSTINGER_WEBHOOK secret set - click Deploy in hPanel -> Advanced -> GIT."
+            exit 0
+          fi
+          sleep 5
+          curl -fsS -X POST "$HOSTINGER_WEBHOOK" -o /dev/null -w "Hostinger webhook: HTTP %{http_code}\n"
