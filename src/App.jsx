@@ -1185,7 +1185,7 @@ function WhyChooseUs() {
         <h2>Choose Our Restaurant</h2>
         <p>Good food, warm hospitality, and memorable moments - that's what families remember every time they visit Kathiyawadi Village.</p>
         <div className="why-family-image">
-          <img src="/images/kv/family-spread.webp" alt="Kathiyawadi Village table spread with kadhi, sabji and chutney" width="1024" height="1280" loading="lazy" />
+          <img src="/images/kv/saffron-rice.webp" alt="Saffron rice with soup and paneer at Kathiyawadi Village" width="1024" height="1280" loading="lazy" />
         </div>
       </div>
       <div className="why-family-grid">
