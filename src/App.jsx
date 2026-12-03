@@ -1327,6 +1327,69 @@ function Locations() {
   )
 }
 
+// Photos for the "Inside the restaurant" section on every location page.
+// Each branch has its own folder: public/images/branches/<slug>/<file>.webp
+// To change a photo, replace the file with the same name (see BRANCH-PHOTOS.md).
+const branchPhotoSlots = [
+  { file: 'reception', label: 'Reception', text: 'A warm welcome the moment you walk in.' },
+  { file: 'dining-hall', label: 'Main Dining Hall', text: 'Spacious, bright and made for families.' },
+  { file: 'family-booths', label: 'Family Booths', text: 'Comfortable booth seating for relaxed meals.' },
+  { file: 'seating', label: 'Tables & Chairs', text: 'Flexible tables for couples, families and groups.' },
+  { file: 'group-dining', label: 'Group & Party Dining', text: 'Room to celebrate birthdays and get-togethers.' },
+  { file: 'kitchen', label: 'Our Kitchen', text: 'Fresh food prepared with care, every service.' },
+]
+
+function BranchInterior({ branch }) {
+  const [open, setOpen] = useState(null)
+  const photos = branchPhotoSlots.map(slot => ({ ...slot, src: `/images/branches/${branch.slug}/${slot.file}.webp` }))
+
+  useEffect(() => {
+    if (open === null) return undefined
+    const onKey = e => {
+      if (e.key === 'Escape') setOpen(null)
+      if (e.key === 'ArrowRight') setOpen(index => (index + 1) % photos.length)
+      if (e.key === 'ArrowLeft') setOpen(index => (index - 1 + photos.length) % photos.length)
+    }
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [open, photos.length])
+
+  return (
+    <section className="branch-interior section-pad">
+      <div className="section-head-row">
+        <SectionTitle
+          eyebrow="Inside the restaurant"
+          title={`Take a look inside ${branch.name}.`}
+          text={`See the reception, dining hall and seating before you visit. ${branch.capacity.includes('+') ? `Seats ${branch.capacity} guests.` : ''}`}
+        />
+      </div>
+      <div className="interior-grid">
+        {photos.map((photo, index) => (
+          <button type="button" className={`interior-tile t${index + 1}`} key={photo.file} onClick={() => setOpen(index)} aria-label={`Open ${photo.label} photo`}>
+            <img src={photo.src} alt={`${photo.label} at Kathiyawadi Village ${branch.name}`} loading="lazy" />
+            <span className="interior-caption"><b>{photo.label}</b><small>{photo.text}</small></span>
+          </button>
+        ))}
+      </div>
+      {open !== null && (
+        <div className="lightbox" role="dialog" aria-modal="true" aria-label={photos[open].label} onClick={() => setOpen(null)}>
+          <button type="button" className="lightbox-close" aria-label="Close" onClick={() => setOpen(null)}><X /></button>
+          <button type="button" className="lightbox-nav prev" aria-label="Previous photo" onClick={e => { e.stopPropagation(); setOpen((open - 1 + photos.length) % photos.length) }}><ChevronLeft /></button>
+          <figure onClick={e => e.stopPropagation()}>
+            <img src={photos[open].src} alt={`${photos[open].label} at Kathiyawadi Village ${branch.name}`} />
+            <figcaption><b>{photos[open].label}</b> {photos[open].text} <span>{open + 1} / {photos.length}</span></figcaption>
+          </figure>
+          <button type="button" className="lightbox-nav next" aria-label="Next photo" onClick={e => { e.stopPropagation(); setOpen((open + 1) % photos.length) }}><ChevronRight /></button>
+        </div>
+      )}
+    </section>
+  )
+}
+
 function Branch() {
   const slug = useLocation().pathname.split('/').pop()
   const branch = branches.find(item => item.slug === slug) || branches[0]
@@ -1351,6 +1414,7 @@ function Branch() {
           <h3>Village Feast & Chef Specials</h3>
         </div>
       </section>
+      <BranchInterior branch={branch} key={branch.slug} />
       <section className="booking-section">
         <div className="booking-intro">
           <span className="eyebrow">Reserve at {branch.name}</span>
