@@ -73,6 +73,7 @@ const branches = [
     wa: '919081219990',
     mapQuery: 'Sama-Savli Rd, Vemali, Vadodara, Gujarat 390024',
     reviewQuery: 'Kathiyawadi Village, Sama-Savli Rd, Vemali, Vadodara, Gujarat 390024',
+    heroImage: '/images/kv/interior.webp',
   },
   {
     slug: 'bhayli',
@@ -1270,8 +1271,12 @@ function Gallery() {
   )
 }
 
-function PageHero({ eyebrow, title, text }) {
-  return <section className="page-hero"><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p></section>
+// `image` optionally replaces the shared banner photo for one page (e.g. a branch).
+function PageHero({ eyebrow, title, text, image }) {
+  const style = image
+    ? { backgroundImage: `linear-gradient(90deg,#341b15e8,#5e2423b5),url('${image}')`, backgroundPosition: 'center 55%' }
+    : undefined
+  return <section className="page-hero" style={style}><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p></section>
 }
 
 function About() {
@@ -1327,7 +1332,7 @@ function Branch() {
   const branch = branches.find(item => item.slug === slug) || branches[0]
   return (
     <main>
-      <PageHero eyebrow={`${branch.tag} - ${capacityLabel(branch)}`} title={`Kathiyawadi Village ${branch.name}`} text={`Perfect for family dining, birthday parties and group celebrations in ${branch.name}.`} />
+      <PageHero eyebrow={`${branch.tag} - ${capacityLabel(branch)}`} title={`Kathiyawadi Village ${branch.name}`} text={`Perfect for family dining, birthday parties and group celebrations in ${branch.name}.`} image={branch.heroImage} />
       <section className="branch-grid section-pad">
         <div className="branch-details">
           <h2>Plan your visit</h2>
