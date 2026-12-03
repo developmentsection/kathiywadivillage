@@ -66,6 +66,8 @@ const bookingSlots = [
 const branches = [
   {
     slug: 'sama',
+    cardImage: '/images/v2/loc-sama.webp',
+    dishImage: '/images/v2/dish-sama.webp',
     name: 'Sama',
     capacity: '130+',
     address: 'Sama-Savli Rd, Vemali, Vadodara, Gujarat 390024',
@@ -77,6 +79,8 @@ const branches = [
   },
   {
     slug: 'bhayli',
+    cardImage: '/images/v2/loc-bhayli.webp',
+    dishImage: '/images/v2/dish-bhayli.webp',
     name: 'Bhayli (Vasna)',
     capacity: '120+',
     address: 'Vasant Vihar FF 105, Nilamber Bellisimmo 3, Bhayli, Vadodara, Gujarat 391410',
@@ -87,6 +91,8 @@ const branches = [
   },
   {
     slug: 'manjalpur',
+    cardImage: '/images/v2/loc-manjalpur.webp',
+    dishImage: '/images/v2/dish-manjalpur.webp',
     name: 'Manjalpur',
     capacity: '100+',
     address: 'Shop No. FF 102/103, La Majesty Complex, near Anugrha Hospital, Near Tulsidham Char Rasta, Krupal Society, Manjalpur, Vadodara, Gujarat 390009',
@@ -97,6 +103,8 @@ const branches = [
   },
   {
     slug: 'waghodia',
+    cardImage: '/images/v2/loc-waghodia.webp',
+    dishImage: '/images/v2/dish-waghodia.webp',
     name: 'Waghodia',
     capacity: '140+',
     address: 'Eastern Arcade Complex, NH 08, beside Hariyali Banquet Hall, Vadodara, Gujarat 390019',
@@ -107,6 +115,8 @@ const branches = [
   },
   {
     slug: 'bharuch',
+    cardImage: '/images/v2/loc-bharuch.webp',
+    dishImage: '/images/v2/dish-bharuch.webp',
     name: 'Bharuch',
     capacity: '150+',
     address: 'Vadadla NH.NO. 48, Chokdi, Haldarva, Bharuch, Gujarat 392015',
@@ -117,6 +127,8 @@ const branches = [
   },
   {
     slug: 'dwarka-gujarat',
+    cardImage: '/images/v2/loc-dwarka.webp',
+    dishImage: '/images/v2/dish-dwarka.webp',
     name: 'Dwarka (Gujarat)',
     capacity: 'Coastal expansion',
     address: '6XR9+3C2, Shivraj Sinh Rd, Dwarka, Gujarat 361335',
@@ -130,6 +142,8 @@ const branches = [
   },
   {
     slug: 'new-jersey-usa',
+    cardImage: '/images/v2/loc-new-jersey.webp',
+    dishImage: '/images/v2/dish-new-jersey.webp',
     name: 'New Jersey (USA)',
     capacity: 'International expansion',
     address: '1519 Finnegans Ln, North Brunswick Township, NJ 08902, United States',
@@ -362,6 +376,27 @@ const menuSections = [
     ],
   },
 ]
+
+// Photo shown at the top of each menu category card
+const menuImages = {
+  Beverages: 'menu-beverages',
+  'Papad / Papdi': 'menu-papad',
+  'Salad & Raita': 'menu-salad-raita',
+  'Karari Roomali': 'menu-karari',
+  Soup: 'menu-soup',
+  Appetizers: 'menu-appetizers',
+  'Kathiyawad Ni Suvas': 'menu-kathiyawadi',
+  'Rajasthan Ni Mahek': 'menu-rajasthani',
+  'Indian Punjabi Tadka': 'menu-punjabi',
+  'Chinese Cuisine': 'menu-chinese',
+  'Tawa Ni Roti': 'menu-tawa-roti',
+  'Tandoor Ni Roti': 'menu-tandoor-roti',
+  'Khichdi / Kadhi': 'menu-khichdi-kadhi',
+  'Rice / Biryani': 'menu-rice-biryani',
+  Dal: 'menu-dal',
+  Sweet: 'menu-sweet',
+  'Family Celebration Menus': 'menu-thali',
+}
 
 const legalPages = {
   disclaimer: {
@@ -1073,6 +1108,7 @@ function Home() {
       </section>
 
       <Reviews />
+      <HappyGuests />
       <LocationsPreview />
 
       <section className="opportunity">
@@ -1102,7 +1138,7 @@ function Home() {
 
 function Stats() {
   return (
-    <section className="stats">
+    <section className="stats photo-bg" style={{ '--bg': "url('/images/v2/stats-bg.webp')" }}>
       {[
         [customerCount, customerServedLabel],
         ['10,000+', 'Google Reviews'],
@@ -1140,6 +1176,25 @@ function Reviews() {
       <a className="btn solid review-proof-action" href={allReviewsLink} target="_blank" rel="noreferrer">
         Open Live Google Reviews <ExternalLink size={17} />
       </a>
+    </section>
+  )
+}
+
+function HappyGuests() {
+  const photos = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `/images/v2/guest-${n}.webp`)
+  return (
+    <section className="happy-guests section-pad">
+      <div className="section-head-row">
+        <SectionTitle eyebrow="Our Happy Guests" title={`${customerCount} smiles and counting.`} text="Birthdays, kitty parties, family dinners and big celebrations - real moments from our guests." />
+        <Link className="text-link" to="/party-orders">Plan your celebration <ArrowRight /></Link>
+      </div>
+      <div className="guest-wall">
+        {photos.map((src, index) => (
+          <figure key={src} className={`guest-photo g${index + 1}`}>
+            <img src={src} alt="Happy guests celebrating at Kathiyawadi Village" loading="lazy" />
+          </figure>
+        ))}
+      </div>
     </section>
   )
 }
@@ -1212,7 +1267,7 @@ function LocationsPreview() {
       <div className="location-grid">
         {branches.map(branch => (
           <article className="location-card" key={branch.slug}>
-            <div className="location-visual"><MapPin /><span>{branch.tag}</span></div>
+            <div className="location-visual" style={branch.cardImage ? { backgroundImage: `linear-gradient(135deg,#7a292d8c,#3a2019b3),url('${branch.cardImage}')` } : undefined}><MapPin /><span>{branch.tag}</span></div>
             <div className="location-info">
               <span>{capacityLabel(branch)}</span>
               <h3>{branch.name}</h3>
@@ -1259,7 +1314,7 @@ function Gallery() {
           ['g-food', '/images/kv/village-feast.webp', 'Food Photography', 'Kathiyawadi Village signature paneer sabji with naan'],
           ['g-family', '/images/kv/celebration-moment.webp', 'Customer Moments', 'Customer moment at Kathiyawadi Village'],
           ['g-space', '/images/kv/interior.webp', 'Restaurant Interiors', 'Kathiyawadi Village dining hall interior'],
-          ['g-event', '/images/kv/family-meal.webp', 'Events', 'Family dining moment at Kathiyawadi Village'],
+          ['g-event', '/images/v2/guests-events.webp', 'Events', 'Birthday celebration at Kathiyawadi Village'],
         ].map(([className, src, label, alt]) => (
           <div className={className} key={label}>
             <img src={src} alt={alt} width="1200" height={src.includes('celebration') ? '1200' : '1500'} loading="lazy" />
@@ -1282,7 +1337,7 @@ function PageHero({ eyebrow, title, text, image }) {
 function About() {
   return (
     <main>
-      <PageHero eyebrow="Our Story" title="A village idea with a world-sized vision." text="The journey of Khodal Foods & Hospitality is a story of honest flavour, determined people, and an enduring belief in heartfelt service." />
+      <PageHero eyebrow="Our Story" title="A village idea with a world-sized vision." text="The journey of Khodal Foods & Hospitality is a story of honest flavour, determined people, and an enduring belief in heartfelt service." image="/images/v2/banner-about.webp" />
       <section className="about-intro section-pad">
         <div>
           <SectionTitle eyebrow="The Beginning" title="Built on food that brings people together." />
@@ -1291,7 +1346,7 @@ function About() {
         </div>
         <div className="heritage-mark">Gujarat To<br /><em>The World</em><span>From Gujarat to the world</span></div>
       </section>
-      <section className="timeline section-pad">
+      <section className="timeline section-pad photo-bg" style={{ '--bg': "url('/images/v2/about-timeline.webp')" }}>
         <SectionTitle light eyebrow="Our Journey" title="Growth with gratitude." />
         <div>
           {[
@@ -1321,7 +1376,7 @@ function About() {
 function Locations() {
   return (
     <main>
-      <PageHero eyebrow="Find Your Village" title="Seven locations. One warm welcome." text="Discover authentic Kathiyawadi food, generous spaces and memorable family dining near you." />
+      <PageHero eyebrow="Find Your Village" title="Seven locations. One warm welcome." text="Discover authentic Kathiyawadi food, generous spaces and memorable family dining near you." image="/images/v2/banner-locations.webp" />
       <LocationsPreview />
     </main>
   )
@@ -1409,7 +1464,7 @@ function Branch() {
           </div>
         </div>
         <div className="branch-feature">
-          <img src="/images/kv/rice-thali.webp" alt="Real Kathiyawadi Village popular dishes" width="1200" height="1500" loading="lazy" />
+          <img src={branch.dishImage || '/images/kv/rice-thali.webp'} alt={`Popular dish at Kathiyawadi Village ${branch.name}`} width="1000" height="1000" loading="lazy" />
           <span>Popular at {branch.name}</span>
           <h3>Village Feast & Chef Specials</h3>
         </div>
@@ -1435,12 +1490,17 @@ function SmartMenu() {
   const shown = active === 'All' ? menuSections : menuSections.filter(section => section.category === active)
   return (
     <main>
-      <PageHero eyebrow="Pure Veg - Multi Cuisine" title="A menu made for every mood." text="Every visible item from our Sama menu, thoughtfully organized and shown without prices." />
+      <PageHero eyebrow="Pure Veg - Multi Cuisine" title="A menu made for every mood." text="Every visible item from our Sama menu, thoughtfully organized and shown without prices." image="/images/v2/banner-menu.webp" />
       <section className="menu-page section-pad">
         <div className="filters">{cats.map(cat => <button className={active === cat ? 'active' : ''} type="button" onClick={() => setActive(cat)} key={cat}>{cat}</button>)}</div>
         <div className="menu-sections">
           {shown.map(section => (
             <article className="menu-section-card" key={section.category}>
+              {menuImages[section.category] && (
+                <div className="menu-section-photo">
+                  <img src={`/images/v2/${menuImages[section.category]}.webp`} alt={`${section.category} at Kathiyawadi Village`} loading="lazy" />
+                </div>
+              )}
               <div className="menu-section-head">
                 <span>{section.category}</span>
                 <Star size={18} />
@@ -1467,9 +1527,22 @@ function SmartMenu() {
 function Party() {
   return (
     <main>
-      <PageHero eyebrow="Celebrations & Catering" title="You celebrate. We handle the hospitality." text="From intimate birthdays to wedding catering, our team brings generous food and thoughtful service to every occasion." />
+      <PageHero eyebrow="Celebrations & Catering" title="You celebrate. We handle the hospitality." text="From intimate birthdays to wedding catering, our team brings generous food and thoughtful service to every occasion." image="/images/v2/banner-celebrations.webp" />
       <section className="services section-pad">
-        {['Birthday Parties', 'Anniversary Parties', 'Corporate Events', 'Kitty Parties', 'Family Functions', 'Outdoor Catering', 'Wedding Catering'].map((service, index) => <div key={service}><span>0{index + 1}</span><h3>{service}</h3></div>)}
+        {[
+          ['Birthday Parties', 'svc-birthday'],
+          ['Anniversary Parties', 'svc-anniversary'],
+          ['Corporate Events', 'svc-corporate'],
+          ['Kitty Parties', 'svc-kitty'],
+          ['Family Functions', 'svc-family'],
+          ['Outdoor Catering', 'svc-outdoor-catering'],
+          ['Wedding Catering', 'svc-wedding-catering'],
+        ].map(([service, photo], index) => (
+          <div key={service} className="service-card" style={{ backgroundImage: `linear-gradient(180deg,#2d171340 0%,#2d1713e6 100%),url('/images/v2/${photo}.webp')` }}>
+            <span>0{index + 1}</span>
+            <h3>{service}</h3>
+          </div>
+        ))}
       </section>
       <section className="celebration-strip section-pad">
         <SectionTitle eyebrow="Moments at the Village" title="Where every celebration feels like family." />
@@ -1542,7 +1615,7 @@ function LeadForm({ type }) {
 function Franchise() {
   return (
     <main>
-      <PageHero eyebrow="Franchise Opportunity" title="Bring the Village to your city." text="Build a future-ready restaurant business with a loved Gujarati hospitality brand and an experienced operating team." />
+      <PageHero eyebrow="Franchise Opportunity" title="Bring the Village to your city." text="Build a future-ready restaurant business with a loved Gujarati hospitality brand and an experienced operating team." image="/images/v2/banner-franchise.webp" />
       <section className="franchise-metrics">
         <div><b>7</b><span>Operating and upcoming locations</span></div>
         <div><b>{customerCount}</b><span>{customerServedLabel}</span></div>
@@ -1553,7 +1626,7 @@ function Franchise() {
         <SectionTitle eyebrow="A Partnership Built To Perform" title="More than a franchise. A complete support system." />
         <div className="feature-grid">{['Site Selection', 'Restaurant Design', 'Kitchen & Operations', 'Training & Recruitment', 'Launch Marketing', 'Ongoing Growth'].map((item, index) => <div className="feature-card" key={item}><b>0{index + 1}</b><h3>{item}</h3><p>Hands-on guidance from an experienced hospitality team.</p></div>)}</div>
       </section>
-      <section className="lead-section section-pad">
+      <section className="lead-section section-pad photo-bg" style={{ '--bg': "url('/images/v2/franchise-lead.webp')" }}>
         <SectionTitle light eyebrow="Start A Conversation" title="Become a franchise partner." text="Tell us about your city and investment plan. Our expansion team will connect with you personally." />
         <div className="franchise-contact">
           <a href={`tel:${franchisePhone.replace(/\s/g, '')}`}><Phone /> {franchisePhone}</a>
@@ -1571,7 +1644,7 @@ function Franchise() {
 function Investors() {
   return (
     <main>
-      <PageHero eyebrow="Investor Relations" title="Backing the future of authentic Indian hospitality." text="Khodal Foods & Hospitality is building a scalable, trusted restaurant brand made for India and international markets." />
+      <PageHero eyebrow="Investor Relations" title="Backing the future of authentic Indian hospitality." text="Khodal Foods & Hospitality is building a scalable, trusted restaurant brand made for India and international markets." image="/images/v2/banner-investors.webp" />
       <section className="invest-grid section-pad">
         {[
           [Building2, 'Company Overview', 'A growing hospitality company built around an authentic restaurant experience.'],
@@ -1580,7 +1653,7 @@ function Investors() {
           [Landmark, 'Investor Benefits', 'A meaningful opportunity in trusted regional cuisine.'],
         ].map(([Icon, title, text]) => <div key={title}><Icon /><h3>{title}</h3><p>{text}</p></div>)}
       </section>
-      <section className="lead-section section-pad">
+      <section className="lead-section section-pad photo-bg" style={{ '--bg': "url('/images/v2/franchise-lead.webp')" }}>
         <SectionTitle light eyebrow="Investor Enquiry" title="Let's build the next chapter." text="Connect directly with our investor relations team." />
         <LeadForm type="Investor Relations" />
       </section>
@@ -1591,7 +1664,7 @@ function Investors() {
 function Careers() {
   return (
     <main>
-      <PageHero eyebrow="Careers" title="Build memorable hospitality with us." text="Join a team where warm service, honest effort and growth are always on the menu." />
+      <PageHero eyebrow="Careers" title="Build memorable hospitality with us." text="Join a team where warm service, honest effort and growth are always on the menu." image="/images/v2/banner-careers.webp" />
       <section className="jobs section-pad">
         {[
           ['Restaurant Staff', 'Service associates, hosts and cashiers', '919875128230', '+91 98751 28230'],
@@ -1616,7 +1689,7 @@ function Careers() {
 function Contact() {
   return (
     <main>
-      <PageHero eyebrow="Contact Us" title="We would love to hear from you." text="Bookings, feedback, catering or partnerships - there is always someone ready to help." />
+      <PageHero eyebrow="Contact Us" title="We would love to hear from you." text="Bookings, feedback, catering or partnerships - there is always someone ready to help." image="/images/v2/storefront-night.webp" />
       <section className="contact-grid section-pad">
         <div><Phone /><h3>Call Us</h3><a href={`tel:${phone}`}>{phone}</a></div>
         <div><FaWhatsapp /><h3>WhatsApp</h3><button type="button" onClick={() => whatsapp('Hello Kathiyawadi Village, I would like to get in touch.')}>Start a conversation</button></div>

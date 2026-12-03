@@ -352,3 +352,55 @@ footer{background:linear-gradient(115deg,#26130f,#391d16 58%,#29140f);padding:0 
   .branch-feature h3{font-size:1.35rem}
   .branch-buttons{display:grid}
 }
+
+/* ===== Photo upgrade (owner photo library) ===== */
+/* Dark sections with a photo behind them: set --bg inline */
+.photo-bg{position:relative;isolation:isolate}
+.photo-bg::before{content:'';position:absolute;inset:0;z-index:-1;background:linear-gradient(120deg,#200e0ae6,#3b1a14d9 55%,#5a1f22cc),var(--bg) center/cover}
+.stats.photo-bg::before{background:linear-gradient(90deg,#4f171ce8,#681f26d9),var(--bg) center/cover}
+
+/* Menu category cards get a photo header */
+.menu-section-card{overflow:hidden}
+.menu-section-photo{margin:-24px -24px 20px;aspect-ratio:16/9;overflow:hidden;background:#2d1713}
+.menu-section-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.menu-section-card:hover .menu-section-photo img{transform:scale(1.04)}
+
+/* Celebrations services with photos */
+.services .service-card{background-color:#4a1a1d;background-size:cover;background-position:center;min-height:240px;display:flex;flex-direction:column;justify-content:space-between;border-radius:8px;overflow:hidden;transition:transform .3s}
+.services .service-card:hover{transform:translateY(-3px)}
+.services .service-card:first-child{grid-column:span 2}
+.services .service-card h3{margin:0;text-shadow:0 2px 14px #0008}
+
+/* Opportunity (franchise teaser on home) uses the lit storefront */
+.opportunity{background-image:linear-gradient(110deg,#1c0b08f0 0%,#3a1610e0 45%,#681f26c7 100%),url('/images/v2/storefront-night.webp');background-size:cover;background-position:center}
+
+/* Home event cards: real customer celebrations */
+.event-card.e1{background-image:linear-gradient(#0000,#2d1713dd),url('/images/v2/event-birthday.webp');background-position:center}
+.event-card.e2{background-image:linear-gradient(#0000,#2d1713dd),url('/images/v2/event-anniversary.webp');background-position:center}
+
+/* Gallery "Events" tile */
+.gallery-grid .g-event img{object-position:center}
+
+/* Happy guests photo wall */
+.happy-guests{background:#fff}
+.guest-wall{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-rows:210px;gap:10px;margin-top:40px}
+.guest-photo{margin:0;overflow:hidden;border-radius:8px;background:#2d1713}
+.guest-photo.g1{grid-column:1;grid-row:1/3}
+.guest-photo.g2{grid-column:2;grid-row:1}
+.guest-photo.g3{grid-column:3/5;grid-row:1}
+.guest-photo.g4{grid-column:2;grid-row:2}
+.guest-photo.g5{grid-column:3;grid-row:2}
+.guest-photo.g6{grid-column:4;grid-row:2/4}
+.guest-photo.g7{grid-column:1/3;grid-row:3}
+.guest-photo.g8{grid-column:3;grid-row:3}
+.guest-photo img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s}
+.guest-photo:hover img{transform:scale(1.05)}
+
+@media(max-width:800px){
+  .services .service-card{min-height:200px}
+  .guest-wall{grid-template-columns:1fr 1fr;grid-auto-rows:160px}
+  .guest-wall .guest-photo{grid-column:auto;grid-row:auto}
+}
+@media(max-width:520px){
+  .services .service-card:first-child{grid-column:auto}
+}
