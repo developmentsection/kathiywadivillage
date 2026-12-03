@@ -1257,7 +1257,7 @@ function Gallery() {
         {[
           ['g-food', '/images/kv/village-feast.webp', 'Food Photography', 'Kathiyawadi Village signature paneer sabji with naan'],
           ['g-family', '/images/kv/celebration-moment.webp', 'Customer Moments', 'Customer moment at Kathiyawadi Village'],
-          ['g-space', '/images/kv/social-spread.webp', 'Restaurant Dining', 'Kathiyawadi Village dining table with food'],
+          ['g-space', '/images/kv/interior.webp', 'Restaurant Interiors', 'Kathiyawadi Village dining hall interior'],
           ['g-event', '/images/kv/family-meal.webp', 'Events', 'Family dining moment at Kathiyawadi Village'],
         ].map(([className, src, label, alt]) => (
           <div className={className} key={label}>
@@ -1401,6 +1401,22 @@ function Party() {
       <PageHero eyebrow="Celebrations & Catering" title="You celebrate. We handle the hospitality." text="From intimate birthdays to wedding catering, our team brings generous food and thoughtful service to every occasion." />
       <section className="services section-pad">
         {['Birthday Parties', 'Anniversary Parties', 'Corporate Events', 'Kitty Parties', 'Family Functions', 'Outdoor Catering', 'Wedding Catering'].map((service, index) => <div key={service}><span>0{index + 1}</span><h3>{service}</h3></div>)}
+      </section>
+      <section className="celebration-strip section-pad">
+        <SectionTitle eyebrow="Moments at the Village" title="Where every celebration feels like family." />
+        <div className="celebration-photos">
+          {[
+            ['/images/kv/friends-sharing.webp', 'Friends sharing food at Kathiyawadi Village', 'Shared plates'],
+            ['/images/kv/young-guest.webp', 'Young guest enjoying a meal at Kathiyawadi Village', 'Happy guests'],
+            ['/images/kv/rotla-chutney.webp', 'Rotla being dipped in green chutney', 'Village flavours'],
+            ['/images/kv/soup-pour.webp', 'Hot soup being poured into a bowl', 'Served fresh'],
+          ].map(([src, alt, label]) => (
+            <figure key={src}>
+              <img src={src} alt={alt} loading="lazy" />
+              <figcaption>{label}</figcaption>
+            </figure>
+          ))}
+        </div>
       </section>
       <section className="booking-section">
         <div className="booking-intro"><span className="eyebrow">Plan Your Event</span><h2>Tell us what you are celebrating.</h2><p>Share your requirements and our events team will connect with you on WhatsApp.</p></div>
