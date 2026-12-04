@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
+import { BrowserRouter, Link, Navigate, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import {
   ArrowRight,
   Award,
@@ -14,7 +14,6 @@ import {
   ExternalLink,
   Globe2,
   Heart,
-  Landmark,
   LogIn,
   LogOut,
   Mail,
@@ -156,12 +155,16 @@ const branches = [
     cardImage: '/images/v2/loc-dwarka.webp',
     dishImage: '/images/v2/dish-dwarka.webp',
     name: 'Dwarka (Gujarat)',
-    capacity: 'Coastal expansion',
-    address: '6XR9+3C2, Shivraj Sinh Rd, Dwarka, Gujarat 361335',
-    tag: 'Coastal expansion',
+    capacity: 'Open daily',
+    address: 'Jodhabha Manek Rd, Choke, Dwarka, Gujarat 361335',
+    tag: 'Near Dwarkadhish Temple',
     wa: '919173356617',
-    mapQuery: '6XR9+3C2, Shivraj Sinh Rd, Dwarka, Gujarat 361335',
-    reviewQuery: 'Kathiyawadi Village, 6XR9+3C2, Shivraj Sinh Rd, Dwarka, Gujarat 361335',
+    phone: '+91 91733 56617',
+    hours: '10:30 AM - 11:00 PM',
+    // From the branch's Google listing (update when it changes)
+    rating: { score: '4.4', count: '828' },
+    mapQuery: 'Kathiyawadi Village, Jodhabha Manek Rd, Choke, Dwarka, Gujarat 361335',
+    reviewQuery: 'Kathiyawadi Village, Jodhabha Manek Rd, Dwarka, Gujarat 361335',
     // Exact Google Maps listing (shared by the owner)
     mapsUrl: 'https://maps.app.goo.gl/tP2imCTBjq539KV89',
     coordinates: '22.2401254,68.9684769',
@@ -171,10 +174,15 @@ const branches = [
     cardImage: '/images/v2/loc-new-jersey.webp',
     dishImage: '/images/v2/dish-new-jersey.webp',
     name: 'New Jersey (USA)',
-    capacity: 'International expansion',
+    capacity: 'Open daily',
     address: '1519 Finnegans Ln, North Brunswick Township, NJ 08902, United States',
-    tag: 'International expansion',
+    tag: 'Our USA restaurant',
     wa: '17323056549',
+    phone: '+1 732-305-6549',
+    hours: 'See Google listing for current hours',
+    website: 'https://www.kathiyawadivillagenj.com',
+    // From the branch's Google listing (update when it changes)
+    rating: { score: '4.2', count: '705' },
     mapQuery: '1519 Finnegans Ln, North Brunswick Township, NJ 08902, United States',
     reviewQuery: 'Kathiyawadi Village, 1519 Finnegans Ln, North Brunswick Township, NJ 08902, United States',
   },
@@ -190,23 +198,22 @@ const city = (name, region, slug, landmark) => ({
 const expansionGroups = [
   {
     key: 'world',
-    label: 'Expanding Across World',
-    eyebrow: 'Global Growth',
-    title: 'Expanding Across The World',
-    text: 'Taking the warmth and flavours of Gujarat to global neighbourhoods.',
+    label: 'Planned: World',
+    eyebrow: 'Future Plans - Not Yet Open',
+    title: 'Where We Plan To Go Next',
+    text: 'Our goal is to take the warmth and flavours of Gujarat to more countries. These are planned destinations, not open restaurants.',
     locations: [
       { name: 'Dubai', region: 'United Arab Emirates', image: '/images/expansion/dubai.jpg', landmark: 'Dubai skyline with Burj Khalifa' },
       { name: 'Kuala Lumpur', region: 'Malaysia', image: '/images/expansion/kuala-lumpur.jpg', landmark: 'Kuala Lumpur skyline with Petronas Twin Towers' },
       { name: 'Singapore', region: 'Singapore', image: '/images/expansion/singapore.jpg', landmark: 'Singapore Marina Bay skyline' },
-      { name: 'New Jersey', region: 'United States', image: '/images/expansion/new-jersey.jpg', landmark: 'New Brunswick, New Jersey skyline at sunset' },
     ],
   },
   {
     key: 'india',
-    label: 'Growing in India',
-    eyebrow: 'National Growth',
-    title: 'Growing Across India',
-    text: 'Building the next generation of Kathiyawadi Village destinations across India.',
+    label: 'Planned: India',
+    eyebrow: 'Future Plans - Not Yet Open',
+    title: 'Planned Cities Across India',
+    text: 'Cities we aim to bring Kathiyawadi Village to next. These are plans, not open restaurants.',
     locations: [
       city('Ahmedabad', 'Gujarat', 'ahmedabad', 'Sidi Saiyyed Mosque in Ahmedabad'),
       city('Surat', 'Gujarat', 'surat', 'Surat city skyline'),
@@ -231,13 +238,12 @@ const expansionGroups = [
   },
   {
     key: 'gujarat',
-    label: 'Establishing Gujarat',
-    eyebrow: 'Regional Strength',
-    title: 'Establishing Across Gujarat',
-    text: 'Deepening our roots across Gujarat before carrying its hospitality further.',
+    label: 'Planned: Gujarat',
+    eyebrow: 'Future Plans - Not Yet Open',
+    title: 'Planned Cities Across Gujarat',
+    text: 'More of Gujarat we hope to serve soon. For open restaurants, see Our Locations.',
     locations: [
       city('Kutch', 'Gujarat', 'kutch', 'White Rann of Kutch'),
-      city('Devbhoomi Dwarka', 'Gujarat', 'devbhoomi-dwarka', 'Dwarkadhish Temple in Devbhoomi Dwarka'),
       city('Porbandar', 'Gujarat', 'porbandar', 'Kirti Mandir in Porbandar'),
       city('Jamnagar', 'Gujarat', 'jamnagar', 'Lakhota Lake in Jamnagar'),
       city('Junagadh', 'Gujarat', 'junagadh', 'Mahabat Maqbara in Junagadh'),
@@ -253,8 +259,6 @@ const expansionGroups = [
       city('Anand', 'Gujarat', 'anand', 'Amul Dairy in Anand'),
       city('Kheda', 'Gujarat', 'kheda', 'Swaminarayan Mandir in Vadtal, Kheda'),
       city('Panchmahal', 'Gujarat', 'panchmahal', 'Champaner-Pavagadh in Panchmahal'),
-      city('Vadodara', 'Gujarat', 'vadodara', 'Lakshmi Vilas Palace in Vadodara'),
-      city('Bharuch', 'Gujarat', 'bharuch', 'Golden Bridge in Bharuch'),
       city('Narmada', 'Gujarat', 'narmada', 'Statue of Unity in Narmada'),
       city('Navsari', 'Gujarat', 'navsari', 'National Salt Satyagraha Memorial in Dandi, Navsari'),
     ],
@@ -695,13 +699,7 @@ function Header() {
           </div>
           <NavLink to="/menu" onClick={close}>Menu</NavLink>
           <NavLink to="/party-orders" onClick={close}>Celebrations</NavLink>
-          <div className="nav-group">
-            <button type="button">Partner With Us <ChevronDown /></button>
-            <div className="nav-dropdown partner-dropdown">
-              <Link to="/franchise" onClick={close}><Building2 /><span><b>Franchise</b><small>Bring the Village to your city</small></span></Link>
-              <Link to="/investors" onClick={close}><Landmark /><span><b>Investor Relations</b><small>Build the next chapter with us</small></span></Link>
-            </div>
-          </div>
+          <NavLink to="/franchise" onClick={close}>Franchise</NavLink>
           <div className="nav-group more">
             <button type="button">More <ChevronDown /></button>
             <div className="nav-dropdown">
@@ -795,11 +793,11 @@ function Footer() {
               <a aria-label="Instagram" href={instagramUrl} target="_blank" rel="noreferrer"><FaInstagram /></a>
               <a aria-label="LinkedIn" href="https://in.linkedin.com/in/kathiyawadi-village-025b37322" target="_blank" rel="noreferrer"><FaLinkedinIn /></a>
             </div>
-            <div className="google-rating" aria-label="Google rating 4.7 out of 5">
+            <a className="google-rating" href={allReviewsLink} target="_blank" rel="noreferrer">
               <span className="google-mark">G</span>
-              <span><b>4.7</b><small>Google Rating<br />Based on 5,000+ reviews</small></span>
-              <div aria-hidden="true">★★★★★</div>
-            </div>
+              <span><b>Google</b><small>Read our real reviews<br />for every branch</small></span>
+              <ExternalLink aria-hidden="true" size={16} />
+            </a>
           </div>
         </div>
         <div className="footer-highlights">
@@ -889,7 +887,7 @@ function ExpansionCarousel() {
         ))}
       </div>
       <div className="carousel-meta">
-        <p className="carousel-hint">Swipe or use the arrows to explore</p>
+        <p className="carousel-hint">Planned locations - not yet open. Swipe or use the arrows to explore.</p>
       </div>
     </section>
   )
@@ -1047,7 +1045,7 @@ function Home() {
             <Link className="btn glass" to="/locations">Explore Locations</Link>
           </div>
           <div className="hero-proof">
-            <div><b>4.5+</b><span>Average Rating</span></div>
+            <div><b>100%</b><span>Pure Vegetarian</span></div>
             <div><b>{customerCount}</b><span>{customerServedLabel}</span></div>
             <div><b>7</b><span>Locations</span></div>
           </div>
@@ -1151,11 +1149,6 @@ function Home() {
         </div>
       </section>
 
-      <section className="investor-tease">
-        <div><Landmark /><span>Investor Relations</span><h2>Invest in a beloved regional brand with global ambition.</h2></div>
-        <Link className="btn outline" to="/investors">Talk To Investor Relations <ArrowRight size={17} /></Link>
-      </section>
-
       <ExpansionCarousel />
       <Gallery />
     </main>
@@ -1167,41 +1160,32 @@ function Stats() {
     <section className="stats photo-bg" style={{ '--bg': "url('/images/v2/stats-bg.webp')" }}>
       {[
         [customerCount, customerServedLabel],
-        ['10,000+', 'Google Reviews'],
+        ['2014', 'Serving Since'],
         ['7', 'Locations'],
-        ['4.5+', 'Average Rating'],
+        ['100%', 'Pure Vegetarian'],
       ].map(item => <div key={item[1]}><strong>{item[0]}</strong><span>{item[1]}</span></div>)}
     </section>
   )
 }
 
 function Reviews() {
-  const highlights = [
-    ['Food Quality', 'Guests mention authentic Kathiyawadi flavours, vegetarian variety, and family-style meals.'],
-    ['Ambience', 'Live Google listings include branch photos, ratings, and recent customer dining feedback.'],
-    ['Service', 'Check branch-specific reviews before visiting so the social proof stays current and verifiable.'],
-  ]
-
   return (
     <section className="reviews section-pad">
       <div className="rating">
-        <span>Verified Social Proof</span>
-        <strong>4.7</strong>
-        <div>★★★★★</div>
-        <p>Google rating shown with live listing links, not manufactured testimonials.</p>
+        <span>Real Google Reviews</span>
+        <strong>{branches.length}</strong>
+        <div>branches on Google</div>
+        <p>Read what guests say about each branch on its own live Google listing.</p>
       </div>
-      <div className="review-list">
-        {highlights.map(([title, text]) => (
-          <blockquote key={title}>
-            <div>★★★★★</div>
-            <p>{text}</p>
-            <cite>Google Reviews - Kathiyawadi Village</cite>
-          </blockquote>
+      <div className="branch-review-links">
+        {branches.map(branch => (
+          <a key={branch.slug} href={reviewsLink(branch)} target="_blank" rel="noreferrer">
+            <b>{branch.name}</b>
+            <span>{branch.rating ? <>{branch.rating.score} <Star size={13} fill="currentColor" /> · {branch.rating.count} Google reviews</> : 'Read reviews on Google'}</span>
+            <ExternalLink size={15} />
+          </a>
         ))}
       </div>
-      <a className="btn solid review-proof-action" href={allReviewsLink} target="_blank" rel="noreferrer">
-        Open Live Google Reviews <ExternalLink size={17} />
-      </a>
     </section>
   )
 }
@@ -1316,9 +1300,9 @@ function BranchReviews({ branch }) {
     <section className="branch-reviews section-pad">
       <div className="rating">
         <span>Google Reviews</span>
-        <strong>4.7</strong>
-        <div>★★★★★</div>
-        <p>Read latest reviews for {branch.name}</p>
+        {branch.rating
+          ? <><strong>{branch.rating.score}</strong><div><Star size={18} fill="currentColor" /></div><p>{branch.rating.count} reviews on Google for {branch.name}</p></>
+          : <><strong className="rating-g">G</strong><p>Read the latest reviews for {branch.name} on Google</p></>}
       </div>
       <div className="branch-review-copy">
         <SectionTitle eyebrow="Real Guest Feedback" title={`See original reviews for ${branch.name}.`} text="Open the live Google listing to check ratings, directions, photos and recent customer experiences." />
@@ -1379,7 +1363,7 @@ function About() {
             ['2014', 'The first table', 'Our authentic hospitality journey begins.'],
             ['2018', 'A family favourite', 'New locations welcome thousands of new guests.'],
             ['2023', 'Growing destinations', 'Kathiyawadi Village grows while preserving its authentic heart.'],
-            ['2026', 'Seven locations', 'Dwarka and New Jersey join the expansion roadmap.'],
+            ['Today', 'Seven locations', 'Across Vadodara, Bharuch, Dwarka and New Jersey (USA).'],
           ].map(item => <article key={item[0]}><b>{item[0]}</b><h3>{item[1]}</h3><p>{item[2]}</p></article>)}
         </div>
       </section>
@@ -1392,7 +1376,7 @@ function About() {
         </div>
       </section>
       <section className="world section-pad">
-        <SectionTitle light eyebrow="The Next Chapter" title="International Goals" text="Dubai, Malaysia, Singapore, New Jersey and the great cities of India are part of our bold next chapter." />
+        <SectionTitle light eyebrow="The Next Chapter" title="International Goals" text="Dubai, Malaysia, Singapore and more great cities of India are part of our planned next chapter." />
         <Link className="btn gold" to="/franchise">Grow With Us <ArrowRight /></Link>
       </section>
     </main>
@@ -1486,8 +1470,9 @@ function Branch() {
         <div className="branch-details">
           <h2>Plan your visit</h2>
           <div><MapPin /><span><b>Address</b>{branch.address}</span></div>
-          <div><Phone /><span><b>Contact</b>{phone}</span></div>
-          <div><CalendarDays /><span><b>Hours</b>{hours}</span></div>
+          <div><Phone /><span><b>Contact</b><a href={`tel:${(branch.phone || phone).replace(/[\s-]/g, '')}`}>{branch.phone || phone}</a></span></div>
+          <div><CalendarDays /><span><b>Hours</b>{branch.hours || hours}</span></div>
+          {branch.website && <div><Globe2 /><span><b>Website</b><a href={branch.website} target="_blank" rel="noreferrer">{branch.website.replace(/^https?:\/\/(www\.)?/, '')}</a></span></div>}
           <p className="branch-note">{weekendNote}</p>
           <div className="branch-buttons">
             <a className="btn solid" href={directionsLink(branch)} target="_blank" rel="noreferrer">Get Directions <ArrowRight /></a>
@@ -1648,7 +1633,7 @@ function Franchise() {
     <main>
       <PageHero eyebrow="Franchise Opportunity" title="Bring the Village to your city." text="Build a future-ready restaurant business with a loved Gujarati hospitality brand and an experienced operating team." image="/images/v2/banner-franchise.webp" />
       <section className="franchise-metrics">
-        <div><b>7</b><span>Operating and upcoming locations</span></div>
+        <div><b>7</b><span>Locations in India &amp; USA</span></div>
         <div><b>{customerCount}</b><span>{customerServedLabel}</span></div>
         <div><b>1</b><span>Proven restaurant model</span></div>
         <div><b>Global</b><span>Expansion ambition</span></div>
@@ -1667,26 +1652,6 @@ function Franchise() {
           </button>
         </div>
         <LeadForm type="Franchise" />
-      </section>
-    </main>
-  )
-}
-
-function Investors() {
-  return (
-    <main>
-      <PageHero eyebrow="Investor Relations" title="Backing the future of authentic Indian hospitality." text="Khodal Foods & Hospitality is building a scalable, trusted restaurant brand made for India and international markets." image="/images/v2/banner-investors.webp" />
-      <section className="invest-grid section-pad">
-        {[
-          [Building2, 'Company Overview', 'A growing hospitality company built around an authentic restaurant experience.'],
-          [TrendingUp, 'Growth Journey', 'From one local idea to a trusted multi-location restaurant brand.'],
-          [Globe2, 'Future Expansion', 'India, Dubai, Malaysia, Singapore, New Jersey and beyond.'],
-          [Landmark, 'Investor Benefits', 'A meaningful opportunity in trusted regional cuisine.'],
-        ].map(([Icon, title, text]) => <div key={title}><Icon /><h3>{title}</h3><p>{text}</p></div>)}
-      </section>
-      <section className="lead-section section-pad photo-bg" style={{ '--bg': "url('/images/v2/franchise-lead.webp')" }}>
-        <SectionTitle light eyebrow="Investor Enquiry" title="Let's build the next chapter." text="Connect directly with our investor relations team." />
-        <LeadForm type="Investor Relations" />
       </section>
     </main>
   )
@@ -1762,7 +1727,6 @@ function SitemapPage() {
     ['Menu', '/menu'],
     ['Celebrations', '/party-orders'],
     ['Franchise', '/franchise'],
-    ['Investor Relations', '/investors'],
     ['Careers', '/careers'],
     ['Contact Us', '/contact'],
     ['Privacy Policy', '/privacy-policy'],
@@ -2081,7 +2045,7 @@ function App() {
         <Route path="/menu" element={<SmartMenu />} />
         <Route path="/party-orders" element={<Party />} />
         <Route path="/franchise" element={<Franchise />} />
-        <Route path="/investors" element={<Investors />} />
+        <Route path="/investors" element={<Navigate to="/franchise" replace />} />
         <Route path="/careers" element={<Careers />} />
         <Route path="/contact" element={<Contact />} />
         <Route path="/privacy-policy" element={<LegalPage page={legalPages.privacy} />} />
