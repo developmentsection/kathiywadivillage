@@ -16,6 +16,8 @@ async function call(action, { method = 'GET', body, session } = {}) {
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      // Lets the browser finish saving a lead even if WhatsApp opens / the app switches
+      keepalive: action === 'create',
     })
   } catch {
     throw new Error('Could not reach the server. Check your internet connection.')

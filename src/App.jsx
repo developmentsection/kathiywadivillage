@@ -893,7 +893,21 @@ function ExpansionCarousel() {
   )
 }
 
+// Stops a second tap on "Send" from saving the same lead twice
+function useSendLock(ms = 8000) {
+  const [sent, setSent] = useState(false)
+  const timer = useRef(null)
+  useEffect(() => () => clearTimeout(timer.current), [])
+  const lock = () => {
+    setSent(true)
+    clearTimeout(timer.current)
+    timer.current = setTimeout(() => setSent(false), ms)
+  }
+  return [sent, lock]
+}
+
 function BookingForm({ event = false, initialLocation = 'Sama' }) {
+  const [sent, lockSend] = useSendLock()
   const [error, setError] = useState('')
   const [form, setForm] = useState({
     name: '',
@@ -914,6 +928,7 @@ function BookingForm({ event = false, initialLocation = 'Sama' }) {
 
   const submit = e => {
     e.preventDefault()
+    if (sent) return
     if (form.date < todayValue()) {
       setError('Please choose today or a future date.')
       return
@@ -923,6 +938,7 @@ function BookingForm({ event = false, initialLocation = 'Sama' }) {
       return
     }
 
+    lockSend()
     const branch = branches.find(item => item.name === form.location) || branches[0]
     const lead = {
       id: `KV-${Date.now()}`,
@@ -998,7 +1014,7 @@ function BookingForm({ event = false, initialLocation = 'Sama' }) {
       <label className="wide"><span>Special Request</span><input name="request" value={form.request} onChange={set} placeholder="Birthday, high chair, dietary note..." /></label>
       {error && <p className="booking-error wide" role="alert">{error}</p>}
       <p className={`booking-note wide ${isWeekend ? 'weekend-warning' : ''}`}><Clock3 size={15} /> Timing: {hours}. {weekendNote}</p>
-      <button className="btn solid wide" type="submit"><FaWhatsapp /> Send on WhatsApp <ArrowRight size={17} /></button>
+      <button className="btn solid wide" type="submit" disabled={sent}>{sent ? <>Sent ✓ - please complete it on WhatsApp</> : <><FaWhatsapp /> Send on WhatsApp <ArrowRight size={17} /></>}</button>
     </form>
   )
 }
@@ -1585,10 +1601,13 @@ function Party() {
 }
 
 function LeadForm({ type }) {
+  const [sent, lockSend] = useSendLock()
   const [form, setForm] = useState({ name: '', mobile: '', city: '', budget: '', message: '' })
   const change = e => setForm({ ...form, [e.target.name]: e.target.value })
   const submit = e => {
     e.preventDefault()
+    if (sent) return
+    lockSend()
     const lead = {
       id: `KV-${Date.now()}`,
       type,
@@ -1623,7 +1642,7 @@ function LeadForm({ type }) {
         </label>
       )}
       <label className="wide"><span>Message</span><textarea name="message" value={form.message} onChange={change} /></label>
-      <button className="btn solid wide" type="submit">Send Enquiry on WhatsApp <ArrowRight /></button>
+      <button className="btn solid wide" type="submit" disabled={sent}>{sent ? 'Sent ✓ - please complete it on WhatsApp' : <>Send Enquiry on WhatsApp <ArrowRight /></>}</button>
     </form>
   )
 }
