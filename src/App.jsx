@@ -164,7 +164,7 @@ const branches = [
     address: 'Jodhabha Manek Rd, Choke, Dwarka, Gujarat 361335',
     tag: 'Near Dwarkadhish Temple',
     wa: '919173356617',
-    phone: '+91 76005 57951',
+    phone: '+91 91733 56617',
     hours: '10:30 AM - 11:00 PM',
     // From the branch's Google listing (update when it changes)
     rating: { score: '4.4', count: '828' },
