@@ -427,3 +427,17 @@ a.google-rating{color:inherit}
 @media(max-width:800px){.branch-review-links{grid-template-columns:1fr}}
 .reviews .rating strong{display:block;line-height:1;margin-bottom:10px}
 .reviews .rating p{margin-top:8px}
+
+/* Direct branch phone numbers */
+.branch-phone{display:inline-flex;align-items:center;gap:7px;color:var(--maroon);font-size:.88rem;font-weight:800}
+.branch-phone svg{color:var(--terracotta);flex:none}
+.location-info .branch-phone{margin-bottom:14px}
+.branch-contacts{background:#fffaf2}
+.branch-contact-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));column-gap:48px;margin-top:24px}
+.branch-contact-list>div{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:17px 0;border-bottom:1px solid #e5d4bd}
+.branch-contact-list>div>a:first-child{font-family:'Playfair Display',serif;font-size:1.15rem;font-weight:700}
+.branch-contact-list .branch-phone{white-space:nowrap}
+.branch-details .branch-buttons{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:25px 0 0}
+.branch-details .branch-buttons .btn{width:100%;min-height:48px;padding:12px 8px;white-space:nowrap}
+.branch-details .branch-buttons svg{width:17px;height:17px;flex:none;color:currentColor}
+@media(max-width:520px){.branch-details .branch-buttons .btn{font-size:.74rem;gap:6px}}

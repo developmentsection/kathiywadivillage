@@ -72,6 +72,7 @@ const branches = [
     address: 'Sama-Savli Rd, Vemali, Vadodara, Gujarat 390024',
     tag: 'Family flagship',
     wa: '919081219990',
+    phone: '+91 90812 19990',
     mapQuery: 'Sama-Savli Rd, Vemali, Vadodara, Gujarat 390024',
     reviewQuery: 'Kathiyawadi Village, Sama-Savli Rd, Vemali, Vadodara, Gujarat 390024',
     heroImage: '/images/kv/interior.webp',
@@ -85,6 +86,7 @@ const branches = [
     address: 'Vasant Vihar FF 105, Nilamber Bellisimmo 3, Bhayli, Vadodara, Gujarat 391410',
     tag: 'Celebration favourite',
     wa: '919173361977',
+    phone: '+91 91733 61977',
     mapQuery: 'Vasant Vihar FF 105, Nilamber Bellisimmo 3, Bhayli, Vadodara, Gujarat 391410',
     reviewQuery: 'Kathiyawadi Village, Vasant Vihar FF 105, Nilamber Bellisimmo 3, Bhayli, Vadodara, Gujarat 391410',
   },
@@ -108,6 +110,7 @@ const branches = [
     address: 'Shop No. FF 102/103, La Majesty Complex, near Anugrha Hospital, Near Tulsidham Char Rasta, Krupal Society, Manjalpur, Vadodara, Gujarat 390009',
     tag: 'Neighbourhood dining',
     wa: '919173350151',
+    phone: '+91 91733 50151',
     mapQuery: 'Shop No. FF 102/103, La Majesty Complex, near Anugrha Hospital, Near Tulsidham Char Rasta, Krupal Society, Manjalpur, Vadodara, Gujarat 390009',
     reviewQuery: 'Kathiyawadi Village, La Majesty Complex, Manjalpur, Vadodara, Gujarat 390009',
   },
@@ -135,6 +138,7 @@ const branches = [
     address: 'Eastern Arcade Complex, NH 08, beside Hariyali Banquet Hall, Vadodara, Gujarat 390019',
     tag: 'Grand family dining',
     wa: '919173569597',
+    phone: '+91 91735 69597',
     mapQuery: 'Eastern Arcade Complex, NH 08, beside Hariyali Banquet Hall, Vadodara, Gujarat 390019',
     reviewQuery: 'Kathiyawadi Village, Eastern Arcade Complex, NH 08, Vadodara, Gujarat 390019',
   },
@@ -147,6 +151,7 @@ const branches = [
     address: 'Vadadla NH.NO. 48, Chokdi, Haldarva, Bharuch, Gujarat 392015',
     tag: 'Largest celebration space',
     wa: '919173707651',
+    phone: '+91 91737 07651',
     mapQuery: 'Vadadla NH.NO. 48, Chokdi, Haldarva, Bharuch, Gujarat 392015',
     reviewQuery: 'Kathiyawadi Village, Vadadla NH.NO. 48, Chokdi, Haldarva, Bharuch, Gujarat 392015',
   },
@@ -159,7 +164,7 @@ const branches = [
     address: 'Jodhabha Manek Rd, Choke, Dwarka, Gujarat 361335',
     tag: 'Near Dwarkadhish Temple',
     wa: '919173356617',
-    phone: '+91 91733 56617',
+    phone: '+91 76005 57951',
     hours: '10:30 AM - 11:00 PM',
     // From the branch's Google listing (update when it changes)
     rating: { score: '4.4', count: '828' },
@@ -625,6 +630,8 @@ const whatsapp = (text, number = WA) =>
 
 // A branch can set `coordinates` (exact pin) and `mapsUrl` (its Google listing);
 // otherwise Google Maps searches by address text.
+const telLink = number => `tel:${number.replace(/[\s-]/g, '')}`
+
 const directionsLink = branch =>
   `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(branch.coordinates || branch.mapQuery || branch.address)}`
 
@@ -729,6 +736,9 @@ function Header() {
 }
 
 function Footer() {
+  // On a location page, the phone bottom bar contacts that branch directly
+  const { pathname } = useLocation()
+  const currentBranch = branches.find(branch => pathname.replace(/\/$/, '') === `/locations/${branch.slug}`)
   const footerHighlights = [
     [Users, customerCount, 'Happy Guests'],
     [Award, '100%', 'Pure Vegetarian'],
@@ -824,9 +834,9 @@ function Footer() {
         </div>
       </footer>
       <div className="mobile-bar">
-        <a href={`tel:${phone}`}><Phone />Call</a>
+        <a href={telLink(currentBranch?.phone || phone)}><Phone />Call</a>
         <Link to="/locations"><MapPin />Directions</Link>
-        <button type="button" onClick={() => whatsapp('Hello, I would like to enquire.')}><FaWhatsapp />WhatsApp</button>
+        <button type="button" onClick={() => whatsapp(currentBranch ? `Hello Kathiyawadi Village ${currentBranch.name}, I would like to enquire.` : 'Hello, I would like to enquire.', currentBranch?.wa)}><FaWhatsapp />WhatsApp</button>
         <a href="/#booking"><Utensils />Book</a>
       </div>
     </>
@@ -1298,6 +1308,7 @@ function LocationsPreview() {
               <span>{capacityLabel(branch)}</span>
               <h3>{branch.name}</h3>
               <p>{branch.address}</p>
+              <a className="branch-phone" href={telLink(branch.phone)} aria-label={`Call ${branch.name}`}><Phone size={15} /> {branch.phone}</a>
               <div className="location-actions">
                 <a href={directionsLink(branch)} target="_blank" rel="noreferrer">Directions <ExternalLink /></a>
                 <a href={reviewsLink(branch)} target="_blank" rel="noreferrer">Google Reviews</a>
@@ -1486,11 +1497,13 @@ function Branch() {
         <div className="branch-details">
           <h2>Plan your visit</h2>
           <div><MapPin /><span><b>Address</b>{branch.address}</span></div>
-          <div><Phone /><span><b>Contact</b><a href={`tel:${(branch.phone || phone).replace(/[\s-]/g, '')}`}>{branch.phone || phone}</a></span></div>
+          <div><Phone /><span><b>Contact</b><a href={telLink(branch.phone)}>{branch.phone}</a></span></div>
           <div><CalendarDays /><span><b>Hours</b>{branch.hours || hours}</span></div>
           {branch.website && <div><Globe2 /><span><b>Website</b><a href={branch.website} target="_blank" rel="noreferrer">{branch.website.replace(/^https?:\/\/(www\.)?/, '')}</a></span></div>}
           <p className="branch-note">{weekendNote}</p>
           <div className="branch-buttons">
+            <a className="btn solid" href={telLink(branch.phone)}><Phone /> Call Branch</a>
+            <button className="btn outline" type="button" onClick={() => whatsapp(`Hello Kathiyawadi Village ${branch.name}, I would like to enquire.`, branch.wa)}><FaWhatsapp /> WhatsApp Branch</button>
             <a className="btn solid" href={directionsLink(branch)} target="_blank" rel="noreferrer">Get Directions <ArrowRight /></a>
             <a className="btn outline" href={reviewsLink(branch)} target="_blank" rel="noreferrer">Google Reviews <ExternalLink /></a>
           </div>
@@ -1710,6 +1723,17 @@ function Contact() {
         <div><FaWhatsapp /><h3>WhatsApp</h3><button type="button" onClick={() => whatsapp('Hello Kathiyawadi Village, I would like to get in touch.')}>Start a conversation</button></div>
         <div><MapPin /><h3>Visit Us</h3><Link to="/locations">Explore all locations</Link></div>
         <div><Globe2 /><h3>Email</h3><a href={`mailto:${email}`}>{email}</a></div>
+      </section>
+      <section className="branch-contacts section-pad">
+        <SectionTitle eyebrow="Call Your Branch" title="Speak to the restaurant directly." />
+        <div className="branch-contact-list">
+          {branches.map(branch => (
+            <div key={branch.slug}>
+              <Link to={`/locations/${branch.slug}`}>{branch.name}</Link>
+              <a className="branch-phone" href={telLink(branch.phone)} aria-label={`Call ${branch.name}`}><Phone size={15} /> {branch.phone}</a>
+            </div>
+          ))}
+        </div>
       </section>
     </main>
   )
