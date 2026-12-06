@@ -1488,8 +1488,9 @@ function BranchInterior({ branch }) {
 }
 
 function Branch() {
-  const slug = useLocation().pathname.split('/').pop()
-  const branch = branches.find(item => item.slug === slug) || branches[0]
+  const slug = useLocation().pathname.replace(/\/+$/, '').split('/').pop()
+  const branch = branches.find(item => item.slug === slug)
+  if (!branch) return <NotFound />
   return (
     <main>
       <PageHero eyebrow={`${branch.tag} - ${capacityLabel(branch)}`} title={`Kathiyawadi Village ${branch.name}`} text={`Perfect for family dining, birthday parties and group celebrations in ${branch.name}.`} image={branch.heroImage} position={branch.heroPosition} />
@@ -1757,6 +1758,19 @@ function LegalPage({ page }) {
             </article>
           ))}
         </div>
+      </section>
+    </main>
+  )
+}
+
+function NotFound() {
+  return (
+    <main>
+      <PageHero eyebrow="Page Not Found" title="This page is not on the menu." text="The link may be old or mistyped. These will take you to the right place." />
+      <section className="sitemap-page section-pad">
+        {[['Home', '/'], ['Our Locations', '/locations'], ['Menu', '/menu'], ['Contact Us', '/contact']].map(([label, href]) => (
+          <Link className="sitemap-link" key={href} to={href}><span>{label}</span><ArrowRight /></Link>
+        ))}
       </section>
     </main>
   )
@@ -2096,6 +2110,7 @@ function App() {
         <Route path="/disclaimer" element={<LegalPage page={legalPages.disclaimer} />} />
         <Route path="/sitemap" element={<SitemapPage />} />
         <Route path="/lead-dashboard" element={<LeadDashboard />} />
+        <Route path="*" element={<NotFound />} />
       </Routes>
       <Footer />
     </BrowserRouter>
