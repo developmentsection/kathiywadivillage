@@ -62,9 +62,15 @@ const bookingSlots = [
   '19:00', '19:30', '20:00', '20:30', '21:00', '21:30', '22:00', '22:30',
 ]
 
+// `rating` is copied from each branch's Google listing (`mapsUrl`). When updating
+// the ratings, check all branches and change this date too.
+const ratingsCheckedOn = '15 December 2026'
+
 const branches = [
   {
     slug: 'sama',
+    rating: '4.5',
+    mapsUrl: 'https://www.google.com/maps?cid=823691607447162242',
     cardImage: '/images/v2/loc-sama.webp',
     dishImage: '/images/v2/dish-sama.webp',
     name: 'Sama',
@@ -79,6 +85,8 @@ const branches = [
   },
   {
     slug: 'bhayli',
+    rating: '4.7',
+    mapsUrl: 'https://www.google.com/maps?cid=10536025816411421872',
     cardImage: '/images/v2/loc-bhayli.webp',
     dishImage: '/images/v2/dish-bhayli.webp',
     name: 'Bhayli (Vasna)',
@@ -92,6 +100,8 @@ const branches = [
   },
   {
     slug: 'manjalpur',
+    rating: '4.6',
+    mapsUrl: 'https://www.google.com/maps?cid=14193283432455836532',
     cardImage: '/images/branches/manjalpur/main-hall.webp',
     heroImage: '/images/branches/manjalpur/main-hall.webp',
     heroPosition: 'center 32%',
@@ -116,6 +126,8 @@ const branches = [
   },
   {
     slug: 'waghodia',
+    rating: '4.7',
+    mapsUrl: 'https://www.google.com/maps?cid=18275055611768260576',
     cardImage: '/images/branches/waghodia/main-hall.webp',
     heroImage: '/images/branches/waghodia/main-hall.webp',
     heroPosition: 'center 50%',
@@ -144,6 +156,8 @@ const branches = [
   },
   {
     slug: 'bharuch',
+    rating: '4.5',
+    mapsUrl: 'https://www.google.com/maps?cid=12016890992992624301',
     cardImage: '/images/v2/loc-bharuch.webp',
     dishImage: '/images/v2/dish-bharuch.webp',
     name: 'Bharuch',
@@ -157,6 +171,8 @@ const branches = [
   },
   {
     slug: 'dwarka-gujarat',
+    rating: '4.3',
+    mapsUrl: 'https://www.google.com/maps?cid=1546581859228524345',
     cardImage: '/images/v2/loc-dwarka.webp',
     dishImage: '/images/v2/dish-dwarka.webp',
     name: 'Dwarka (Gujarat)',
@@ -166,16 +182,14 @@ const branches = [
     wa: '919173356617',
     phone: '+91 91733 56617',
     hours: '10:30 AM - 11:00 PM',
-    // From the branch's Google listing (update when it changes)
-    rating: { score: '4.4', count: '828' },
     mapQuery: 'Kathiyawadi Village, Jodhabha Manek Rd, Choke, Dwarka, Gujarat 361335',
     reviewQuery: 'Kathiyawadi Village, Jodhabha Manek Rd, Dwarka, Gujarat 361335',
-    // Exact Google Maps listing (shared by the owner)
-    mapsUrl: 'https://maps.app.goo.gl/tP2imCTBjq539KV89',
     coordinates: '22.2401254,68.9684769',
   },
   {
     slug: 'new-jersey-usa',
+    rating: '4.2',
+    mapsUrl: 'https://www.google.com/maps?cid=13431076172699711000',
     cardImage: '/images/v2/loc-new-jersey.webp',
     dishImage: '/images/v2/dish-new-jersey.webp',
     name: 'New Jersey (USA)',
@@ -186,8 +200,6 @@ const branches = [
     phone: '+1 732-305-6549',
     hours: 'See Google listing for current hours',
     website: 'https://www.kathiyawadivillagenj.com',
-    // From the branch's Google listing (update when it changes)
-    rating: { score: '4.2', count: '705' },
     mapQuery: '1519 Finnegans Ln, North Brunswick Township, NJ 08902, United States',
     reviewQuery: 'Kathiyawadi Village, 1519 Finnegans Ln, North Brunswick Township, NJ 08902, United States',
   },
@@ -1194,21 +1206,29 @@ function Stats() {
   )
 }
 
+function RatingStars({ rating, size = 16 }) {
+  const row = [1, 2, 3, 4, 5].map(n => <Star key={n} size={size} fill="currentColor" strokeWidth={0} />)
+  return (
+    <span className="rating-stars" role="img" aria-label={`${rating} out of 5 stars`}>
+      <span className="stars-empty">{row}</span>
+      <span className="stars-full" style={{ width: `${(Number(rating) / 5) * 100}%` }}>{row}</span>
+    </span>
+  )
+}
+
 function Reviews() {
   return (
-    <section className="reviews section-pad">
-      <div className="rating">
-        <span>Real Google Reviews</span>
-        <strong>{branches.length}</strong>
-        <div>branches on Google</div>
-        <p>Read what guests say about each branch on its own live Google listing.</p>
+    <section className="google-ratings section-pad">
+      <div className="google-ratings-intro">
+        <SectionTitle eyebrow="Google Ratings" title="Rated by our guests." text="Choose a branch to read its reviews on Google." />
+        <small>Ratings from Google, checked {ratingsCheckedOn}.</small>
       </div>
-      <div className="branch-review-links">
+      <div className="google-ratings-list">
         {branches.map(branch => (
           <a key={branch.slug} href={reviewsLink(branch)} target="_blank" rel="noreferrer">
-            <b>{branch.name}</b>
-            <span>{branch.rating ? <>{branch.rating.score} <Star size={13} fill="currentColor" /> · {branch.rating.count} Google reviews</> : 'Read reviews on Google'}</span>
-            <ExternalLink size={15} />
+            <strong>{branch.rating}</strong>
+            <span className="google-ratings-branch"><b>{branch.name}</b><RatingStars rating={branch.rating} /></span>
+            <span className="google-ratings-link">Read reviews <ExternalLink size={14} /></span>
           </a>
         ))}
       </div>
@@ -1327,9 +1347,9 @@ function BranchReviews({ branch }) {
     <section className="branch-reviews section-pad">
       <div className="rating">
         <span>Google Reviews</span>
-        {branch.rating
-          ? <><strong>{branch.rating.score}</strong><div><Star size={18} fill="currentColor" /></div><p>{branch.rating.count} reviews on Google for {branch.name}</p></>
-          : <><strong className="rating-g">G</strong><p>Read the latest reviews for {branch.name} on Google</p></>}
+        <strong>{branch.rating}</strong>
+        <RatingStars rating={branch.rating} size={20} />
+        <p>Google rating for {branch.name}, checked {ratingsCheckedOn}</p>
       </div>
       <div className="branch-review-copy">
         <SectionTitle eyebrow="Real Guest Feedback" title={`See original reviews for ${branch.name}.`} text="Open the live Google listing to check ratings, directions, photos and recent customer experiences." />

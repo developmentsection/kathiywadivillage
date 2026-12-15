@@ -414,19 +414,8 @@ footer{background:linear-gradient(115deg,#26130f,#391d16 58%,#29140f);padding:0 
   .interior-grid.custom .interior-tile.mobile-wide{grid-column:span 2}
 }
 
-/* Real Google review links (home) */
-.branch-review-links{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;align-content:center}
-.branch-review-links a{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto auto;gap:3px 12px;align-items:center;padding:16px 18px;background:#fff8ef;border:1px solid #d9c1a2;border-radius:8px;transition:transform .2s,border-color .2s}
-.branch-review-links a:hover{transform:translateY(-2px);border-color:var(--gold)}
-.branch-review-links b{font-family:'Playfair Display',serif;font-size:1.1rem;color:var(--brown)}
-.branch-review-links span{grid-row:2;display:flex;align-items:center;gap:4px;font-size:.74rem;color:var(--muted)}
-.branch-review-links span svg{color:#e2a33a}
-.branch-review-links a>svg{grid-row:1/3;grid-column:2;color:var(--maroon)}
-.rating .rating-g{font-family:'DM Sans',sans-serif;color:#4285f4}
+/* Google rating link (footer) */
 a.google-rating{color:inherit}
-@media(max-width:800px){.branch-review-links{grid-template-columns:1fr}}
-.reviews .rating strong{display:block;line-height:1;margin-bottom:10px}
-.reviews .rating p{margin-top:8px}
 
 /* Direct branch phone numbers */
 .branch-phone{display:inline-flex;align-items:center;gap:7px;color:var(--maroon);font-size:.88rem;font-weight:800}
@@ -441,3 +430,32 @@ a.google-rating{color:inherit}
 .branch-details .branch-buttons .btn{width:100%;min-height:48px;padding:12px 8px;white-space:nowrap}
 .branch-details .branch-buttons svg{width:17px;height:17px;flex:none;color:currentColor}
 @media(max-width:520px){.branch-details .branch-buttons .btn{font-size:.74rem;gap:6px}}
+
+/* Google ratings: home list + branch pages */
+.rating-stars{position:relative;display:inline-block;line-height:0;white-space:nowrap}
+.rating-stars span{display:inline-flex}
+.rating-stars svg{flex:none}
+.stars-empty{color:#dccab2}
+.rating-stars .stars-full{position:absolute;inset:0 auto 0 0;overflow:hidden;color:#d9952a}
+.branch-reviews .rating strong{line-height:1;margin:14px 0 26px}
+.branch-reviews .rating .rating-stars{align-self:center;margin-bottom:12px}
+.google-ratings{background:#e8d7c0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.5fr);gap:7vw;align-items:center}
+.google-ratings .section-title{margin:0 0 18px}
+.google-ratings-intro small{color:var(--muted);font-size:.78rem}
+.google-ratings-list{background:#fffaf2;border-radius:10px;padding:8px 28px}
+.google-ratings-list a{display:grid;grid-template-columns:62px 1fr auto;align-items:center;gap:20px;padding:17px 0;border-bottom:1px solid #eadbc5}
+.google-ratings-list a:last-child{border-bottom:0}
+.google-ratings-list strong{font-family:'Playfair Display',serif;font-size:2rem;line-height:1;color:var(--maroon);font-variant-numeric:lining-nums}
+.google-ratings-branch{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.google-ratings-branch b{font-size:1.02rem;color:var(--brown)}
+.google-ratings-link{display:inline-flex;align-items:center;gap:6px;color:var(--maroon);font-size:.8rem;font-weight:700}
+.google-ratings-list a:hover .google-ratings-link{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:1000px){.google-ratings{grid-template-columns:1fr;gap:34px}}
+@media(max-width:520px){
+  .google-ratings-list{padding:4px 18px}
+  .google-ratings-list a{grid-template-columns:50px 1fr auto;gap:12px;padding:15px 0}
+  .google-ratings-list strong{font-size:1.7rem}
+  .google-ratings-branch{flex-direction:column;align-items:flex-start;gap:6px}
+  .google-ratings-branch b{font-size:.94rem}
+  .google-ratings-link{font-size:.74rem}
+}
