@@ -831,7 +831,7 @@ function Footer() {
           ))}
         </div>
         <div className="footer-bottom">
-          <span>© 2026 Khodal Foods & Hospitality Pvt. Ltd. All Rights Reserved.</span>
+          <span>© 2026 Khodal Foods & Hospitality Pvt. Ltd. All Rights Reserved. (MAYANK PRAVINCHANDRA BRAHMBHATT)</span>
           <div>
             <Link to="/privacy-policy">Privacy Policy</Link>
             <Link to="/terms-and-conditions">Terms & Conditions</Link>
