@@ -1,0 +1,22 @@
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  RewriteBase /
+  RewriteRule ^index\.html$ - [L]
+
+  # A missing script, photo or video must be a real "404 not found". Sending the
+  # home page instead lets Cloudflare store it as that file (blank site).
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteRule ^(assets|images|videos|api)/ - [R=404,L]
+
+  # Every other address is a page of the website
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule . /index.html [L]
+</IfModule>
+
+# Always check for the newest page, so visitors never keep an old version
+<IfModule mod_headers.c>
+  <FilesMatch "\.html$">
+    Header set Cache-Control "no-cache"
+  </FilesMatch>
+</IfModule>
