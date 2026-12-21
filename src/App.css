@@ -459,3 +459,54 @@ a.google-rating{color:inherit}
   .google-ratings-branch b{font-size:.94rem}
   .google-ratings-link{font-size:.74rem}
 }
+
+/* ===== Foldables, tablets and in-between widths: keep everything aligned ===== */
+/* Rows whose last card would sit alone: let it fill the row */
+@media(min-width:521px){
+  .location-grid>.location-card:last-child{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr}
+  .location-grid>.location-card:last-child .location-visual{height:100%;min-height:190px}
+}
+@media(min-width:801px){.location-grid>.location-card:last-child{grid-template-columns:1fr 2fr}}
+@media(min-width:801px){
+  .menu-sections>.menu-section-card:last-child:nth-child(odd):not(:first-child),
+  .sitemap-page>.sitemap-link:last-child:nth-child(odd){grid-column:1/-1}
+  .menu-sections>.menu-section-card:last-child:nth-child(odd):not(:first-child) .menu-section-photo{aspect-ratio:auto;height:300px}
+}
+@media(min-width:521px) and (max-width:800px){.value-grid>div:last-child:nth-child(odd){grid-column:1/-1}}
+
+@media(max-width:1100px){
+  /* The booking form used to run off the right edge between 800 and 1000px */
+  .booking-section{grid-template-columns:minmax(0,1fr);gap:34px}
+  .booking-form{min-width:0}
+  .booking-form label,.booking-form input,.booking-form select{min-width:0;max-width:100%}
+  .footer-bottom{grid-template-columns:1fr;justify-items:start;gap:14px;text-align:left}
+  .footer-bottom small{text-align:left}
+}
+@media(min-width:521px) and (max-width:1100px){
+  .services{grid-template-columns:1fr 1fr}
+  /* Footer facts: five equal columns, icon above text, so icons line up */
+  .footer-highlights{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .footer-highlights>div{flex-direction:column;justify-content:flex-start;padding:8px 6px;text-align:center}
+  .footer-highlights>div:nth-child(n+2){border-left:1px solid #ffffff12}
+}
+@media(min-width:521px) and (max-width:800px){
+  .footer-main>.footer-contact,.footer-main>.footer-community{grid-column:auto}
+  .footer-brand-card img{object-position:left center}
+}
+@media(max-width:520px){
+  .footer-highlights{grid-template-columns:1fr 1fr;column-gap:14px}
+  .footer-highlights>div{width:auto;margin:0;padding:12px 0}
+  .footer-highlights>div+div{border-top:0}
+  .footer-highlights>div:last-child{grid-column:1/-1}
+}
+@media(max-width:800px){.footer-brand-card{padding-left:7vw;padding-right:7vw}.footer-brand-card small{max-width:460px}}
+/* Link rows of neighbouring location cards sit on one line */
+.location-card{display:flex;flex-direction:column}
+.location-info{flex:1;display:flex;flex-direction:column;align-items:stretch}
+.location-info .branch-phone{align-self:flex-start}
+.location-info .location-actions{margin-top:auto}
+@media(min-width:801px) and (max-width:1100px){
+  .location-grid{grid-template-columns:1fr 1fr}
+  .location-grid>.location-card:last-child{grid-template-columns:1fr 1fr}
+  .footer-contact b{font-size:.82rem}
+}
