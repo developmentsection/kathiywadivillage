@@ -510,3 +510,7 @@ a.google-rating{color:inherit}
   .location-grid>.location-card:last-child{grid-template-columns:1fr 1fr}
   .footer-contact b{font-size:.82rem}
 }
+.google-ratings-score{display:inline-flex;align-items:center;gap:10px}
+.google-ratings-score small{white-space:nowrap;color:var(--muted);font-size:.78rem}
+.google-ratings-link{white-space:nowrap}
+@media(max-width:520px){.google-ratings-score{flex-direction:column;align-items:flex-start;gap:4px}}

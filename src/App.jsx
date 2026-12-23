@@ -64,12 +64,14 @@ const bookingSlots = [
 
 // `rating` is copied from each branch's Google listing (`mapsUrl`). When updating
 // the ratings, check all branches and change this date too.
-const ratingsCheckedOn = '15 December 2026'
+const ratingsCheckedOn = '23 December 2026'
 
 const branches = [
   {
     slug: 'sama',
+    city: 'Vadodara',
     rating: '4.5',
+    reviews: '4.8K',
     mapsUrl: 'https://www.google.com/maps?cid=823691607447162242',
     cardImage: '/images/v2/loc-sama.webp',
     dishImage: '/images/v2/dish-sama.webp',
@@ -85,7 +87,9 @@ const branches = [
   },
   {
     slug: 'bhayli',
+    city: 'Vadodara',
     rating: '4.7',
+    reviews: '2.5K',
     mapsUrl: 'https://www.google.com/maps?cid=10536025816411421872',
     cardImage: '/images/v2/loc-bhayli.webp',
     dishImage: '/images/v2/dish-bhayli.webp',
@@ -100,6 +104,7 @@ const branches = [
   },
   {
     slug: 'manjalpur',
+    city: 'Vadodara',
     rating: '4.6',
     mapsUrl: 'https://www.google.com/maps?cid=14193283432455836532',
     cardImage: '/images/branches/manjalpur/main-hall.webp',
@@ -126,7 +131,9 @@ const branches = [
   },
   {
     slug: 'waghodia',
+    city: 'Vadodara',
     rating: '4.7',
+    reviews: '2.5K',
     mapsUrl: 'https://www.google.com/maps?cid=18275055611768260576',
     cardImage: '/images/branches/waghodia/main-hall.webp',
     heroImage: '/images/branches/waghodia/main-hall.webp',
@@ -156,6 +163,7 @@ const branches = [
   },
   {
     slug: 'bharuch',
+    city: 'Gujarat',
     rating: '4.5',
     mapsUrl: 'https://www.google.com/maps?cid=12016890992992624301',
     cardImage: '/images/v2/loc-bharuch.webp',
@@ -171,6 +179,7 @@ const branches = [
   },
   {
     slug: 'dwarka-gujarat',
+    city: 'Gujarat',
     rating: '4.3',
     mapsUrl: 'https://www.google.com/maps?cid=1546581859228524345',
     cardImage: '/images/v2/loc-dwarka.webp',
@@ -188,6 +197,7 @@ const branches = [
   },
   {
     slug: 'new-jersey-usa',
+    city: 'North Brunswick, USA',
     rating: '4.2',
     mapsUrl: 'https://www.google.com/maps?cid=13431076172699711000',
     cardImage: '/images/v2/loc-new-jersey.webp',
@@ -663,6 +673,30 @@ const displayTime = value => {
   return `${hour % 12 || 12}:${String(minute).padStart(2, '0')} ${hour >= 12 ? 'PM' : 'AM'}`
 }
 
+// Each page gets its own title, Google description and canonical address
+const siteUrl = 'https://www.kathiyawadivillage.com'
+
+function usePageMeta({ title, description, noindex = false }) {
+  const { pathname } = useLocation()
+  useEffect(() => {
+    const path = pathname.replace(/\/+$/, '') || '/'
+    const url = siteUrl + (path === '/' ? '/' : path)
+    const set = (selector, create, attr, value) => {
+      let el = document.head.querySelector(selector)
+      if (!el) { el = create(); document.head.appendChild(el) }
+      el.setAttribute(attr, value)
+    }
+    const meta = (key, name) => () => Object.assign(document.createElement('meta'), { [key]: name })
+    document.title = title
+    set('meta[name="description"]', meta('name', 'description'), 'content', description)
+    set('meta[property="og:title"]', () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:title'); return m }, 'content', title)
+    set('meta[property="og:description"]', () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:description'); return m }, 'content', description)
+    set('meta[property="og:url"]', () => { const m = document.createElement('meta'); m.setAttribute('property', 'og:url'); return m }, 'content', url)
+    set('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }), 'href', url)
+    set('meta[name="robots"]', meta('name', 'robots'), 'content', noindex ? 'noindex, nofollow' : 'index, follow')
+  }, [pathname, title, description, noindex])
+}
+
 function ScrollTop() {
   const { pathname } = useLocation()
   useEffect(() => {
@@ -1042,6 +1076,7 @@ function BookingForm({ event = false, initialLocation = 'Sama' }) {
 }
 
 function Home() {
+  usePageMeta({ title: "Kathiyawadi Village | Pure Veg Kathiyawadi Restaurant in Vadodara", description: "Pure vegetarian Kathiyawadi, Gujarati, Punjabi and Chinese family dining at 7 branches in Vadodara, Bharuch, Dwarka and New Jersey. Book a table, plan a party or order catering." })
   const heroVideoRef = useRef(null)
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)')
@@ -1227,7 +1262,7 @@ function Reviews() {
         {branches.map(branch => (
           <a key={branch.slug} href={reviewsLink(branch)} target="_blank" rel="noreferrer">
             <strong>{branch.rating}</strong>
-            <span className="google-ratings-branch"><b>{branch.name}</b><RatingStars rating={branch.rating} /></span>
+            <span className="google-ratings-branch"><b>{branch.name}</b><span className="google-ratings-score"><RatingStars rating={branch.rating} />{branch.reviews && <small>{branch.reviews} reviews</small>}</span></span>
             <span className="google-ratings-link">Read reviews <ExternalLink size={14} /></span>
           </a>
         ))}
@@ -1349,7 +1384,7 @@ function BranchReviews({ branch }) {
         <span>Google Reviews</span>
         <strong>{branch.rating}</strong>
         <RatingStars rating={branch.rating} size={20} />
-        <p>Google rating for {branch.name}, checked {ratingsCheckedOn}</p>
+        <p>{branch.reviews ? `${branch.reviews} reviews on Google` : `Google rating for ${branch.name}`}, checked {ratingsCheckedOn}</p>
       </div>
       <div className="branch-review-copy">
         <SectionTitle eyebrow="Real Guest Feedback" title={`See original reviews for ${branch.name}.`} text="Open the live Google listing to check ratings, directions, photos and recent customer experiences." />
@@ -1392,6 +1427,7 @@ function PageHero({ eyebrow, title, text, image, position = 'center 55%' }) {
 }
 
 function About() {
+  usePageMeta({ title: "Our Story | Kathiyawadi Village", description: "How Kathiyawadi Village grew from one family restaurant in 2014 into 7 pure-veg branches across Gujarat and the USA, run by Khodal Foods & Hospitality." })
   return (
     <main>
       <PageHero eyebrow="Our Story" title="A village idea with a world-sized vision." text="The journey of Khodal Foods & Hospitality is a story of honest flavour, determined people, and an enduring belief in heartfelt service." image="/images/v2/banner-about.webp" />
@@ -1431,6 +1467,7 @@ function About() {
 }
 
 function Locations() {
+  usePageMeta({ title: "All Branches | Kathiyawadi Village Vadodara, Bharuch, Dwarka & USA", description: "Find your nearest Kathiyawadi Village: Sama, Bhayli, Manjalpur and Waghodia in Vadodara, plus Bharuch, Dwarka and New Jersey. Addresses, phone numbers and directions." })
   return (
     <main>
       <PageHero eyebrow="Find Your Village" title="Seven locations. One warm welcome." text="Discover authentic Kathiyawadi food, generous spaces and memorable family dining near you." image="/images/v2/banner-locations.webp" />
@@ -1511,6 +1548,14 @@ function Branch() {
   const slug = useLocation().pathname.replace(/\/+$/, '').split('/').pop()
   const branch = branches.find(item => item.slug === slug)
   if (!branch) return <NotFound />
+  return <BranchPage branch={branch} />
+}
+
+function BranchPage({ branch }) {
+  usePageMeta({
+    title: `Kathiyawadi Village ${branch.name.replace(/ \(.*\)$/, '')}, ${branch.city} | Address, Phone & Booking`,
+    description: `Kathiyawadi Village ${branch.name}: pure-veg Kathiyawadi, Gujarati and Punjabi family restaurant at ${branch.address}. Call ${branch.phone}, see photos, Google rating ${branch.rating} and book a table.`,
+  })
   return (
     <main>
       <PageHero eyebrow={`${branch.tag} - ${capacityLabel(branch)}`} title={`Kathiyawadi Village ${branch.name}`} text={`Perfect for family dining, birthday parties and group celebrations in ${branch.name}.`} image={branch.heroImage} position={branch.heroPosition} />
@@ -1551,6 +1596,7 @@ function Branch() {
 }
 
 function SmartMenu() {
+  usePageMeta({ title: "Menu | Kathiyawadi Village", description: "Full Kathiyawadi Village menu: Kathiyawadi shaak, rotla, Rajasthani dal baati, Punjabi paneer, Chinese, biryani, thali and sweets. 100% pure vegetarian." })
   const cats = ['All', ...menuSections.map(section => section.category)]
   const [active, setActive] = useState('All')
   const shown = active === 'All' ? menuSections : menuSections.filter(section => section.category === active)
@@ -1591,6 +1637,7 @@ function SmartMenu() {
 }
 
 function Party() {
+  usePageMeta({ title: "Birthday Parties, Events & Catering | Kathiyawadi Village", description: "Celebrate birthdays, anniversaries, kitty parties, corporate events and family functions at Kathiyawadi Village, or book outdoor and wedding catering." })
   return (
     <main>
       <PageHero eyebrow="Celebrations & Catering" title="You celebrate. We handle the hospitality." text="From intimate birthdays to wedding catering, our team brings generous food and thoughtful service to every occasion." image="/images/v2/banner-celebrations.webp" />
@@ -1682,6 +1729,7 @@ function LeadForm({ type }) {
 }
 
 function Franchise() {
+  usePageMeta({ title: "Franchise Opportunity | Kathiyawadi Village", description: "Open a Kathiyawadi Village franchise in your city. Proven pure-veg restaurant model with recipes, training, operations and marketing support." })
   return (
     <main>
       <PageHero eyebrow="Franchise Opportunity" title="Bring the Village to your city." text="Build a future-ready restaurant business with a loved Gujarati hospitality brand and an experienced operating team." image="/images/v2/banner-franchise.webp" />
@@ -1711,6 +1759,7 @@ function Franchise() {
 }
 
 function Careers() {
+  usePageMeta({ title: "Careers | Kathiyawadi Village", description: "Jobs at Kathiyawadi Village: restaurant staff, kitchen team, managers and corporate roles. Apply on WhatsApp." })
   return (
     <main>
       <PageHero eyebrow="Careers" title="Build memorable hospitality with us." text="Join a team where warm service, honest effort and growth are always on the menu." image="/images/v2/banner-careers.webp" />
@@ -1736,6 +1785,7 @@ function Careers() {
 }
 
 function Contact() {
+  usePageMeta({ title: "Contact Us | Kathiyawadi Village", description: "Call or WhatsApp Kathiyawadi Village. Phone numbers for every branch, email and directions." })
   return (
     <main>
       <PageHero eyebrow="Contact Us" title="We would love to hear from you." text="Bookings, feedback, catering or partnerships - there is always someone ready to help." image="/images/v2/storefront-night.webp" />
@@ -1761,6 +1811,7 @@ function Contact() {
 }
 
 function LegalPage({ page }) {
+  usePageMeta({ title: `${page.title} | Kathiyawadi Village`, description: page.intro })
   return (
     <main>
       <PageHero eyebrow={page.eyebrow} title={page.title} text={`Effective Date: ${page.effectiveDate}`} />
@@ -1784,6 +1835,7 @@ function LegalPage({ page }) {
 }
 
 function NotFound() {
+  usePageMeta({ title: 'Page Not Found | Kathiyawadi Village', description: 'This page could not be found.', noindex: true })
   return (
     <main>
       <PageHero eyebrow="Page Not Found" title="This page is not on the menu." text="The link may be old or mistyped. These will take you to the right place." />
@@ -1797,6 +1849,7 @@ function NotFound() {
 }
 
 function SitemapPage() {
+  usePageMeta({ title: "Sitemap | Kathiyawadi Village", description: "Quick links to every page of the Kathiyawadi Village website." })
   const siteLinks = [
     ['Home', '/'],
     ['Our Story', '/about'],
@@ -1827,6 +1880,7 @@ function SitemapPage() {
 }
 
 function LeadDashboard() {
+  usePageMeta({ title: 'Owner Dashboard | Kathiyawadi Village', description: 'Private owner area.', noindex: true })
   const [session, setSession] = useState(getOwnerSession)
   const [credentials, setCredentials] = useState({
     email: email,

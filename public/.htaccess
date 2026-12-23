@@ -1,6 +1,10 @@
 <IfModule mod_rewrite.c>
   RewriteEngine On
   RewriteBase /
+
+  # One address for the whole site: send kathiyawadivillage.com to www (what Google already shows)
+  RewriteCond %{HTTP_HOST} ^kathiyawadivillage\.com$ [NC]
+  RewriteRule ^(.*)$ https://www.kathiyawadivillage.com/$1 [R=301,L]
   RewriteRule ^index\.html$ - [L]
 
   # A missing script, photo or video must be a real "404 not found". Sending the
