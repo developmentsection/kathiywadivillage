@@ -1,5 +1,7 @@
 # Builds the site on every push to main and publishes the ready-to-serve
-# files (the dist/ folder) to the "hostinger" branch.
+# files (the dist/ folder) to the "hostinger" branch, then (when the FTP
+# secrets are set) uploads them straight to Hostinger so the site goes live
+# without pressing Deploy in hPanel.
 # Connect Hostinger's Git deployment to the "hostinger" branch, NOT main:
 # main holds source code that browsers cannot run directly.
 
@@ -58,3 +60,43 @@ jobs:
           fi
           sleep 5
           curl -fsS -X POST "$HOSTINGER_WEBHOOK" -o /dev/null -w "Hostinger webhook: HTTP %{http_code}\n"
+
+      # Permanent publishing: upload the build to Hostinger over FTP.
+      # Needs repository secrets FTP_HOST, FTP_USERNAME, FTP_PASSWORD
+      # (hPanel -> Files -> FTP Accounts). Skipped while they are missing.
+      - name: Upload to Hostinger over FTP
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "FTP secrets not set - skipping direct upload (press Deploy in hPanel instead)."
+            exit 0
+          fi
+          sudo apt-get install -y -qq lftp >/dev/null
+          cat > ~/.lftprc <<'RC'
+          set ftp:ssl-allow true
+          set ssl:verify-certificate no
+          set net:max-retries 3
+          set net:timeout 30
+          RC
+          ftp() { lftp -u "$FTP_USERNAME","$FTP_PASSWORD" "$FTP_HOST" -e "$1; bye"; }
+          # Find the website folder: the FTP login opens either inside it or one level above
+          if ftp "cls -1 /index.html" >/dev/null 2>&1 && ftp "cls -1 /api/leads.php" >/dev/null 2>&1; then DIR=/
+          elif ftp "cls -1 public_html/index.html" >/dev/null 2>&1; then DIR=public_html
+          else echo "Could not find the website folder (index.html) over FTP - nothing uploaded."; exit 1; fi
+          echo "Uploading to: $DIR"
+          # 1) photos, videos, scripts: only new or changed files (by size). Nothing is deleted.
+          ftp "mirror -R --ignore-time --no-perms --parallel=4 --exclude-glob index.html --exclude-glob .htaccess --exclude-glob sitemap.xml --exclude-glob api/ dist/ $DIR"
+          # 2) small files that can change without changing size: always upload
+          ftp "mkdir -pf $DIR/api; put -O $DIR/api dist/api/leads.php; put -O $DIR dist/.htaccess; put -O $DIR dist/sitemap.xml"
+          # 3) the page itself last, so visitors never get a page whose script is not uploaded yet
+          ftp "put -O $DIR dist/index.html"
+          echo "Uploaded. Live check:"
+          sleep 3
+          want=$(grep -oE 'assets/index-[^"]+\.js' dist/index.html)
+          live=$(curl -s "https://www.kathiyawadivillage.com/?v=$GITHUB_RUN_ID" | grep -oE 'assets/index-[^"]+\.js' || true)
+          echo "built: $want / live: $live"
+          [ "$want" = "$live" ] || { echo "Live site does not show the new build yet."; exit 1; }
+

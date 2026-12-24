@@ -1273,7 +1273,7 @@ function Reviews() {
 }
 
 function HappyGuests() {
-  const photos = [1, 2, 3, 4, 5, 6, 7, 8].map(n => `/images/v2/guest-${n}.webp`)
+  const photos = ['guest-1', 'guest-2-family', 'guest-3', 'guest-4', 'guest-5', 'guest-6', 'guest-7', 'guest-8'].map(name => `/images/v2/${name}.webp`)
   return (
     <section className="happy-guests section-pad">
       <div className="section-head-row">
