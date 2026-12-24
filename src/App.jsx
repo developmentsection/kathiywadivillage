@@ -233,6 +233,7 @@ const expansionGroups = [
       { name: 'Dubai', region: 'United Arab Emirates', image: '/images/expansion/dubai.jpg', landmark: 'Dubai skyline with Burj Khalifa' },
       { name: 'Kuala Lumpur', region: 'Malaysia', image: '/images/expansion/kuala-lumpur.jpg', landmark: 'Kuala Lumpur skyline with Petronas Twin Towers' },
       { name: 'Singapore', region: 'Singapore', image: '/images/expansion/singapore.jpg', landmark: 'Singapore Marina Bay skyline' },
+      { name: 'Bangkok', region: 'Thailand', image: '/images/expansion/bangkok.jpg', landmark: 'Wat Arun temple in Bangkok, lit up at dusk' },
     ],
   },
   {
@@ -1459,7 +1460,7 @@ function About() {
         </div>
       </section>
       <section className="world section-pad">
-        <SectionTitle light eyebrow="The Next Chapter" title="International Goals" text="Dubai, Malaysia, Singapore and more great cities of India are part of our planned next chapter." />
+        <SectionTitle light eyebrow="The Next Chapter" title="International Goals" text="Dubai, Malaysia, Singapore, Thailand and more great cities of India are part of our planned next chapter." />
         <Link className="btn gold" to="/franchise">Grow With Us <ArrowRight /></Link>
       </section>
     </main>
