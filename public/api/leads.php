@@ -47,7 +47,7 @@ const MIN_PASSWORD_LENGTH = 10;
 const MAX_EVENTS_PER_HOUR = 400;      // page views + clicks per visitor IP
 const EVENT_NAMES = ['page_view', 'call_click', 'whatsapp_click', 'email_click', 'directions_click', 'lead'];
 const META_GRAPH_VERSION = 'v26.0';
-const SCHEMA_VERSION = '2';
+const SCHEMA_VERSION = '3';
 
 function respond(int $code, array $body): never
 {
@@ -165,7 +165,14 @@ function upgrade_schema(PDO $pdo, string $opts): void
         visitor VARCHAR(40),
         ip_hash VARCHAR(64)
     )' . $opts);
-    $pdo->exec('CREATE INDEX ' . (is_mysql($pdo) ? '' : 'IF NOT EXISTS ') . 'kv_events_time ON kv_events (created_at)');
+    $hasIndex = is_mysql($pdo)
+        ? (bool) $pdo->query("SHOW INDEX FROM kv_events WHERE Key_name = 'kv_events_time'")->fetch()
+        : false;
+    if (!$hasIndex) {
+        $pdo->exec('CREATE INDEX ' . (is_mysql($pdo) ? '' : 'IF NOT EXISTS ') . 'kv_events_time ON kv_events (created_at)');
+    }
+    // v3: remove the developer's live test visit (31 Dec 2026) from the visits report
+    $pdo->exec("DELETE FROM kv_events WHERE source = 'claude_test'");
 }
 
 function is_mysql(PDO $pdo): bool
