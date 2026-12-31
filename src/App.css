@@ -514,3 +514,16 @@ a.google-rating{color:inherit}
 .google-ratings-score small{white-space:nowrap;color:var(--muted);font-size:.78rem}
 .google-ratings-link{white-space:nowrap}
 @media(max-width:520px){.google-ratings-score{flex-direction:column;align-items:flex-start;gap:4px}}
+
+/* ---- Franchise apply button + dashboard tracking panels ---- */
+.page-hero .hero-apply { margin-top: 22px; display: inline-flex; align-items: center; gap: 8px; }
+#franchise-form { scroll-margin-top: 90px; }
+.dashboard-panel { margin-top: 34px; padding: 22px; border: 1px solid #e8dccb; border-radius: 12px; background: #fffaf3; }
+.dashboard-panel h3 { margin: 0 0 6px; }
+.dashboard-panel-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 12px; }
+.dashboard-panel-head label, .tracking-settings label { display: grid; gap: 4px; font-size: .9rem; }
+.dashboard-panel .lead-table-wrap { margin-top: 12px; }
+.stats-total td { font-weight: 700; background: #f3ebdf; }
+.tracking-settings { display: grid; gap: 12px; max-width: 640px; }
+.tracking-settings input { padding: 10px 12px; border: 1px solid #d9c8b3; border-radius: 8px; font: inherit; }
+.tracking-actions { display: flex; flex-wrap: wrap; gap: 10px; }

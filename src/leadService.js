@@ -1,6 +1,8 @@
 // Talks to the lead API hosted on Hostinger (public/api/leads.php).
 // Every lead is also kept in this browser (localStorage) as a fallback.
 
+import { leadTrackingFields, trackLead } from './tracking'
+
 const LEADS_KEY = 'kv_leads'
 const SESSION_KEY = 'kv_owner_session'
 const API = '/api/leads.php'
@@ -45,7 +47,10 @@ export function getLocalLeads() {
   }
 }
 
-export function persistLead(lead) {
+export function persistLead(formLead) {
+  // Where the visitor came from (ad / campaign / Google) travels with every lead
+  const tracking = leadTrackingFields()
+  const lead = { ...formLead, source: tracking.source, attribution: tracking.attribution }
   try {
     localStorage.setItem(LEADS_KEY, JSON.stringify([lead, ...getLocalLeads()]))
   } catch {
@@ -53,7 +58,8 @@ export function persistLead(lead) {
   }
   window.dispatchEvent(new Event('kv-leads-updated'))
 
-  call('create', { method: 'POST', body: lead }).catch(error => console.error('Lead capture failed:', error))
+  trackLead(lead)
+  call('create', { method: 'POST', body: { ...lead, ...tracking } }).catch(error => console.error('Lead capture failed:', error))
 }
 
 export function getOwnerSession() {
@@ -83,6 +89,18 @@ export async function fetchOwnerLeads(session) {
 
 export async function updateOwnerLeadStatus(session, id, status) {
   await call('status', { method: 'POST', body: { id, status }, session })
+}
+
+export async function fetchOwnerStats(session, days) {
+  return call(`stats&days=${Number(days) || 0}`, { session })
+}
+
+export async function fetchTrackingSettings(session) {
+  return call('tracking', { session })
+}
+
+export async function saveTrackingSettings(session, settings) {
+  return call('tracking', { method: 'POST', body: settings, session })
 }
 
 export async function importOwnerLeads(session, leads) {
@@ -141,6 +159,7 @@ export function parseLeadsCsv(text) {
     'Booking Time': 'time',
     Budget: 'budget',
     Request: 'request',
+    Source: 'source',
   }
   const keys = header.map(name => columns[name.replace(/^\uFEFF/, '').trim()])
   if (!keys.includes('name') || !keys.includes('mobile')) {

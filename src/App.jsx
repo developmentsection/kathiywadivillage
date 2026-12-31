@@ -34,6 +34,8 @@ import { FaFacebookF, FaInstagram, FaLinkedinIn, FaWhatsapp } from 'react-icons/
 import './App.css'
 import {
   fetchOwnerLeads,
+  fetchOwnerStats,
+  fetchTrackingSettings,
   getOwnerSession,
   importOwnerLeads,
   ownerNeedsSetup,
@@ -42,8 +44,10 @@ import {
   ownerSignOut,
   parseLeadsCsv,
   persistLead,
+  saveTrackingSettings,
   updateOwnerLeadStatus,
 } from './leadService'
+import { captureAttribution, initPixel, trackClick, trackPageView, watchLinkClicks } from './tracking'
 
 const WA = '919925055330'
 const phone = '+91 99250 55330'
@@ -552,6 +556,7 @@ const legalPages = {
         heading: 'Cookies and Sharing',
         points: [
           'Cookies may be used to remember preferences, improve performance, analyze traffic, and enhance user experience. You can disable them in your browser settings.',
+          'We use the Meta Pixel and Meta Conversions API to measure our Facebook and Instagram advertising. When you submit an enquiry, a hashed (encrypted) version of your mobile number, first name and city may be shared with Meta only to measure and improve our ads. We also record which ad, website or search brought you to our site.',
           'We do not sell, rent, or trade personal information.',
           'Information may be shared only with trusted service providers, when required by law, to protect legal rights, or as part of a business restructuring if applicable.',
         ],
@@ -648,8 +653,10 @@ const legalPages = {
   },
 }
 
-const whatsapp = (text, number = WA) =>
+const whatsapp = (text, number = WA, { lead = false } = {}) => {
+  if (!lead) trackClick('whatsapp_click', window.location.pathname)
   window.open(`https://wa.me/${number}?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
+}
 
 // A branch can set `coordinates` (exact pin) and `mapsUrl` (its Google listing);
 // otherwise Google Maps searches by address text.
@@ -696,6 +703,22 @@ function usePageMeta({ title, description, noindex = false }) {
     set('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }), 'href', url)
     set('meta[name="robots"]', meta('name', 'robots'), 'content', noindex ? 'noindex, nofollow' : 'index, follow')
   }, [pathname, title, description, noindex])
+}
+
+// Ad source + Meta Pixel + page views / clicks for the Owner Dashboard
+let trackingStarted = false
+function Tracker() {
+  const { pathname } = useLocation()
+  if (!trackingStarted) {
+    trackingStarted = true
+    captureAttribution()
+    initPixel()
+    watchLinkClicks()
+  }
+  useEffect(() => {
+    trackPageView(pathname)
+  }, [pathname])
+  return null
 }
 
 function ScrollTop() {
@@ -1027,6 +1050,7 @@ function BookingForm({ event = false, initialLocation = 'Sama' }) {
       `Restaurant Timing: ${hours}\n` +
       weekendNote,
       branch.wa,
+      { lead: true },
     )
   }
 
@@ -1420,11 +1444,11 @@ function Gallery() {
 }
 
 // `image` optionally replaces the shared banner photo for one page (e.g. a branch).
-function PageHero({ eyebrow, title, text, image, position = 'center 55%' }) {
+function PageHero({ eyebrow, title, text, image, position = 'center 55%', children }) {
   const style = image
     ? { backgroundImage: `linear-gradient(90deg,#2a130ff2 0%,#341b15d9 45%,#5e242399 100%),url('${image}')`, backgroundPosition: position }
     : undefined
-  return <section className="page-hero" style={style}><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p></section>
+  return <section className="page-hero" style={style}><span className="eyebrow">{eyebrow}</span><h1>{title}</h1><p>{text}</p>{children}</section>
 }
 
 function About() {
@@ -1706,7 +1730,7 @@ function LeadForm({ type }) {
       status: 'new',
     }
     persistLead(lead)
-    whatsapp(`New ${type} Enquiry\n\nLead ID: ${lead.id}\nName: ${form.name}\nMobile: ${form.mobile}\nCity: ${form.city}\n${form.budget ? `Budget: ${form.budget}\n` : ''}Message: ${form.message}`, type === 'Franchise' ? franchiseWA : WA)
+    whatsapp(`New ${type} Enquiry\n\nLead ID: ${lead.id}\nName: ${form.name}\nMobile: ${form.mobile}\nCity: ${form.city}\n${form.budget ? `Budget: ${form.budget}\n` : ''}Message: ${form.message}`, type === 'Franchise' ? franchiseWA : WA, { lead: true })
   }
 
   return (
@@ -1715,7 +1739,7 @@ function LeadForm({ type }) {
       {type === 'Franchise' && (
         <label>
           <span>Investment Budget</span>
-          <select name="budget" value={form.budget} onChange={change}>
+          <select required name="budget" value={form.budget} onChange={change}>
             <option value="">Select a range</option>
             <option>Rs 50L - Rs 1Cr</option>
             <option>Rs 1Cr - Rs 2Cr</option>
@@ -1733,7 +1757,9 @@ function Franchise() {
   usePageMeta({ title: "Franchise Opportunity | Kathiyawadi Village", description: "Open a Kathiyawadi Village franchise in your city. Proven pure-veg restaurant model with recipes, training, operations and marketing support." })
   return (
     <main>
-      <PageHero eyebrow="Franchise Opportunity" title="Bring the Village to your city." text="Build a future-ready restaurant business with a loved Gujarati hospitality brand and an experienced operating team." image="/images/v2/banner-franchise.webp" />
+      <PageHero eyebrow="Franchise Opportunity" title="Bring the Village to your city." text="Build a future-ready restaurant business with a loved Gujarati hospitality brand and an experienced operating team." image="/images/v2/banner-franchise.webp">
+        <a className="btn gold hero-apply" href="#franchise-form">Apply for a Franchise <ArrowRight size={17} /></a>
+      </PageHero>
       <section className="franchise-metrics">
         <div><b>7</b><span>Locations in India &amp; USA</span></div>
         <div><b>{customerCount}</b><span>{customerServedLabel}</span></div>
@@ -1744,7 +1770,7 @@ function Franchise() {
         <SectionTitle eyebrow="A Partnership Built To Perform" title="More than a franchise. A complete support system." />
         <div className="feature-grid">{['Site Selection', 'Restaurant Design', 'Kitchen & Operations', 'Training & Recruitment', 'Launch Marketing', 'Ongoing Growth'].map((item, index) => <div className="feature-card" key={item}><b>0{index + 1}</b><h3>{item}</h3><p>Hands-on guidance from an experienced hospitality team.</p></div>)}</div>
       </section>
-      <section className="lead-section section-pad photo-bg" style={{ '--bg': "url('/images/v2/franchise-lead.webp')" }}>
+      <section id="franchise-form" className="lead-section section-pad photo-bg" style={{ '--bg': "url('/images/v2/franchise-lead.webp')" }}>
         <SectionTitle light eyebrow="Start A Conversation" title="Become a franchise partner." text="Tell us about your city and investment plan. Our expansion team will connect with you personally." />
         <div className="franchise-contact">
           <a href={`tel:${franchisePhone.replace(/\s/g, '')}`}><Phone /> {franchisePhone}</a>
@@ -1905,6 +1931,7 @@ function LeadDashboard() {
   }, [session])
   const [filters, setFilters] = useState({
     location: 'all',
+    source: 'all',
     type: 'all',
     status: 'all',
     period: 'all',
@@ -2028,8 +2055,9 @@ function LeadDashboard() {
       const created = new Date(lead.createdAt)
       const matchesLocation = filters.location === 'all' || lead.location === filters.location
       const matchesType = filters.type === 'all' || lead.type === filters.type
+      const matchesSource = filters.source === 'all' || (lead.source || 'Not recorded') === filters.source
       const matchesStatus = filters.status === 'all' || (lead.status || 'new') === filters.status
-      const matchesSearch = !query || [lead.id, lead.name, lead.mobile, lead.location, lead.request]
+      const matchesSearch = !query || [lead.id, lead.name, lead.mobile, lead.location, lead.request, lead.source, lead.attribution?.utm_campaign]
         .some(value => String(value || '').toLowerCase().includes(query))
 
       let matchesPeriod = true
@@ -2044,13 +2072,16 @@ function LeadDashboard() {
         matchesPeriod = (!from || created >= from) && (!to || created <= to)
       }
 
-      return matchesLocation && matchesType && matchesStatus && matchesSearch && matchesPeriod
+      return matchesLocation && matchesSource && matchesType && matchesStatus && matchesSearch && matchesPeriod
     })
   }, [filters, leads])
 
   const csv = useMemo(() => {
-    const headers = ['ID', 'Type', 'Status', 'Created At', 'Name', 'Mobile', 'Location/City', 'Event Type', 'Guests', 'Booking Date', 'Booking Time', 'Budget', 'Request']
-    const rows = filteredLeads.map(lead => [lead.id, lead.type, lead.status || 'new', lead.createdAt, lead.name, lead.mobile, lead.location, lead.eventType, lead.guests, lead.date, lead.time, lead.budget || '', lead.request])
+    const headers = ['ID', 'Type', 'Status', 'Created At', 'Name', 'Mobile', 'Location/City', 'Event Type', 'Guests', 'Booking Date', 'Booking Time', 'Budget', 'Request', 'Source', 'Campaign', 'Ad', 'Placement', 'Landing Page']
+    const rows = filteredLeads.map(lead => {
+      const a = lead.attribution || {}
+      return [lead.id, lead.type, lead.status || 'new', lead.createdAt, lead.name, lead.mobile, lead.location, lead.eventType, lead.guests, lead.date, lead.time, lead.budget || '', lead.request, lead.source || '', a.utm_campaign || '', a.utm_content || '', a.utm_term || '', a.landing || '']
+    })
     return [headers, ...rows].map(row => row.map(value => `"${String(value || '').replaceAll('"', '""')}"`).join(',')).join('\n')
   }, [filteredLeads])
 
@@ -2131,6 +2162,7 @@ function LeadDashboard() {
         {notice && <p className="dashboard-note" role="status">{notice}</p>}
         <div className="lead-filters">
           <label><span>Location</span><select value={filters.location} onChange={e => setFilters({ ...filters, location: e.target.value })}><option value="all">All locations</option>{[...new Set(leads.map(lead => lead.location).filter(Boolean))].sort().map(location => <option key={location}>{location}</option>)}</select></label>
+          <label><span>Came from</span><select value={filters.source} onChange={e => setFilters({ ...filters, source: e.target.value })}><option value="all">All sources</option>{[...new Set(leads.map(lead => lead.source || 'Not recorded'))].sort().map(source => <option key={source}>{source}</option>)}</select></label>
           <label><span>Enquiry Type</span><select value={filters.type} onChange={e => setFilters({ ...filters, type: e.target.value })}><option value="all">All types</option>{[...new Set(leads.map(lead => lead.type).filter(Boolean))].sort().map(type => <option key={type}>{type}</option>)}</select></label>
           <label><span>Status</span><select value={filters.status} onChange={e => setFilters({ ...filters, status: e.target.value })}><option value="all">All statuses</option><option value="new">New</option><option value="contacted">Contacted</option><option value="confirmed">Confirmed</option><option value="closed">Closed</option></select></label>
           <label><span>Received</span><select value={filters.period} onChange={e => setFilters({ ...filters, period: e.target.value })}><option value="all">All time</option><option value="today">Today</option><option value="yesterday">Yesterday</option><option value="week">This week</option><option value="month">This month</option><option value="year">This year</option><option value="custom">Custom dates</option></select></label>
@@ -2141,7 +2173,7 @@ function LeadDashboard() {
         {error && <p className="booking-error" role="alert">{error}</p>}
         <div className="lead-table-wrap">
           <table>
-            <thead><tr><th>Received</th><th>Type</th><th>Status</th><th>Name</th><th>Mobile</th><th>Location</th><th>Guests</th><th>Booking</th><th>Request</th></tr></thead>
+            <thead><tr><th>Received</th><th>Type</th><th>Status</th><th>Name</th><th>Mobile</th><th>Location</th><th>Guests</th><th>Booking</th><th>Request</th><th>Came from</th></tr></thead>
             <tbody>
               {filteredLeads.length ? filteredLeads.map(lead => (
                 <tr key={lead.id}>
@@ -2153,20 +2185,165 @@ function LeadDashboard() {
                   <td>{lead.location}</td>
                   <td>{lead.guests || '-'}</td>
                   <td>{lead.date || '-'}{lead.time ? <><br />{displayTime(String(lead.time).slice(0, 5))}</> : ''}</td>
-                  <td>{lead.request}</td>
+                  <td>{lead.budget ? <><b>Budget: {lead.budget}</b><br /></> : ''}{lead.request}</td>
+                  <td>{lead.source || 'Not recorded'}{lead.attribution?.utm_campaign ? <><br /><small>{lead.attribution.utm_campaign}{lead.attribution.utm_content ? ` · ${lead.attribution.utm_content}` : ''}</small></> : ''}</td>
                 </tr>
-              )) : <tr><td colSpan="9">No leads match the selected filters.</td></tr>}
+              )) : <tr><td colSpan="10">No leads match the selected filters.</td></tr>}
             </tbody>
           </table>
         </div>
+        <VisitStats session={session} />
+        <TrackingSettings session={session} />
       </section>
     </main>
+  )
+}
+
+const STAT_COLUMNS = [
+  ['visitors', 'Visitors'],
+  ['franchise', 'Franchise page views'],
+  ['call_click', 'Call clicks'],
+  ['whatsapp_click', 'WhatsApp clicks'],
+  ['email_click', 'Email clicks'],
+  ['directions_click', 'Directions clicks'],
+  ['lead', 'Leads (forms)'],
+]
+
+function VisitStats({ session }) {
+  const [days, setDays] = useState(30)
+  const [data, setData] = useState(null)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    let active = true
+    setError('')
+    fetchOwnerStats(session, days)
+      .then(result => { if (active) setData(result) })
+      .catch(statsError => { if (active) setError(statsError.message) })
+    return () => { active = false }
+  }, [session, days])
+
+  const table = useMemo(() => {
+    const bySource = {}
+    for (const row of data?.rows || []) {
+      const source = row.source || 'Direct / unknown'
+      const entry = bySource[source] || (bySource[source] = { source })
+      if (row.name === 'page_view') {
+        entry.visitors = Number(row.visitors) || 0
+        entry.franchise = Number(row.franchise_views) || 0
+      } else {
+        entry[row.name] = Number(row.total) || 0
+      }
+    }
+    const rows = Object.values(bySource).sort((a, b) => (b.visitors || 0) - (a.visitors || 0))
+    const total = { source: 'Total' }
+    STAT_COLUMNS.forEach(([key]) => { total[key] = rows.reduce((sum, row) => sum + (row[key] || 0), 0) })
+    return { rows, total }
+  }, [data])
+
+  const campaigns = useMemo(() => {
+    const byCampaign = {}
+    for (const row of data?.campaigns || []) {
+      const key = `${row.source} · ${row.campaign}`
+      const entry = byCampaign[key] || (byCampaign[key] = { key })
+      entry[row.name] = (entry[row.name] || 0) + Number(row.total || 0)
+    }
+    return Object.values(byCampaign).sort((a, b) => (b.lead || 0) - (a.lead || 0) || (b.page_view || 0) - (a.page_view || 0))
+  }, [data])
+
+  return (
+    <div className="dashboard-panel">
+      <div className="dashboard-panel-head">
+        <h3>Website visits and clicks</h3>
+        <label><span>Period</span><select value={days} onChange={e => setDays(Number(e.target.value))}><option value={1}>Last 24 hours</option><option value={7}>Last 7 days</option><option value={30}>Last 30 days</option><option value={90}>Last 90 days</option><option value={0}>All time</option></select></label>
+      </div>
+      <p className="dashboard-note">Where visitors came from, and what they clicked. Counting started on 31 December 2026.</p>
+      {error && <p className="booking-error" role="alert">{error}</p>}
+      <div className="lead-table-wrap">
+        <table>
+          <thead><tr><th>Came from</th>{STAT_COLUMNS.map(([key, label]) => <th key={key}>{label}</th>)}</tr></thead>
+          <tbody>
+            {table.rows.length ? [...table.rows, table.total].map(row => (
+              <tr key={row.source} className={row.source === 'Total' ? 'stats-total' : ''}>
+                <td>{row.source}</td>
+                {STAT_COLUMNS.map(([key]) => <td key={key}>{row[key] || 0}</td>)}
+              </tr>
+            )) : <tr><td colSpan={STAT_COLUMNS.length + 1}>{data ? 'No visits recorded in this period yet.' : 'Loading...'}</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      {campaigns.length > 0 && (
+        <div className="lead-table-wrap">
+          <table>
+            <thead><tr><th>Ad campaign</th><th>Page views</th><th>Calls</th><th>WhatsApp</th><th>Leads</th></tr></thead>
+            <tbody>{campaigns.map(row => <tr key={row.key}><td>{row.key}</td><td>{row.page_view || 0}</td><td>{row.call_click || 0}</td><td>{row.whatsapp_click || 0}</td><td>{row.lead || 0}</td></tr>)}</tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function TrackingSettings({ session }) {
+  const [settings, setSettings] = useState(null)
+  const [form, setForm] = useState({ pixelId: '', token: '', testCode: '' })
+  const [message, setMessage] = useState('')
+  const [error, setError] = useState('')
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    let active = true
+    fetchTrackingSettings(session)
+      .then(result => {
+        if (!active) return
+        setSettings(result)
+        setForm({ pixelId: result.pixelId || '', token: '', testCode: result.testCode || '' })
+      })
+      .catch(loadError => { if (active) setError(loadError.message) })
+    return () => { active = false }
+  }, [session])
+
+  const save = async (e, extra = {}) => {
+    e?.preventDefault()
+    setSaving(true)
+    setError('')
+    setMessage('')
+    try {
+      const result = await saveTrackingSettings(session, { ...form, ...extra })
+      setSettings(result)
+      setForm({ pixelId: result.pixelId || '', token: '', testCode: result.testCode || '' })
+      setMessage('Saved. The website starts using it within 5 minutes.')
+    } catch (saveError) {
+      setError(saveError.message)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <form className="dashboard-panel tracking-settings" onSubmit={save}>
+      <h3>Facebook / Instagram ad tracking</h3>
+      <p className="dashboard-note">
+        Pixel: <b>{settings?.pixelId ? 'On' : 'Off'}</b> · Server sending (Conversions API): <b>{settings?.hasToken ? 'On' : 'Off'}</b>
+        {settings?.last && <> · Last lead sent to Meta: <b>{settings.last.ok ? 'OK' : `Error: ${settings.last.message}`}</b> ({new Date(settings.last.at).toLocaleString()})</>}
+      </p>
+      <label><span>Meta Pixel / Dataset ID</span><input inputMode="numeric" value={form.pixelId} onChange={e => setForm({ ...form, pixelId: e.target.value })} placeholder="e.g. 1234567890123456" /></label>
+      <label><span>Conversions API access token {settings?.hasToken ? '(saved - leave empty to keep)' : ''}</span><input type="password" autoComplete="off" value={form.token} onChange={e => setForm({ ...form, token: e.target.value })} placeholder={settings?.hasToken ? '••••••••••••' : 'Paste the token from Events Manager'} /></label>
+      <label><span>Test event code (only while testing)</span><input value={form.testCode} onChange={e => setForm({ ...form, testCode: e.target.value })} placeholder="e.g. TEST12345" /></label>
+      {error && <p className="booking-error" role="alert">{error}</p>}
+      {message && <p className="dashboard-note" role="status">{message}</p>}
+      <div className="tracking-actions">
+        <button className="btn solid" type="submit" disabled={saving}>{saving ? 'Saving...' : 'Save tracking settings'}</button>
+        {settings?.hasToken && <button className="btn outline" type="button" disabled={saving} onClick={() => save(null, { clearToken: true })}>Remove token</button>}
+      </div>
+    </form>
   )
 }
 
 function App() {
   return (
     <BrowserRouter>
+      <Tracker />
       <ScrollTop />
       <Header />
       <Routes>

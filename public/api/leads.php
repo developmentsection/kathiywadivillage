@@ -21,6 +21,15 @@
  *   list         GET   owner   – all leads, newest first
  *   status       POST  owner   – change a lead's status
  *   import       POST  owner   – bulk import leads (from a CSV export)
+ *   event        POST  public  – log a page view or click (call, WhatsApp, email, directions)
+ *   stats        GET   owner   – visits, clicks and leads per source (?days=7|30|90|0)
+ *   public_config GET  public  – Meta Pixel ID for the website (no secrets)
+ *   tracking     GET/POST owner – Meta Pixel ID + Conversions API token settings
+ *
+ * Every lead also stores where the visitor came from (ad, campaign, Google...).
+ * If a Meta Pixel ID and Conversions API token are saved in the dashboard, each
+ * new lead is also sent to Meta from the server (same event ID as the browser
+ * pixel, so Meta counts it once).
  */
 
 declare(strict_types=1);
@@ -35,6 +44,10 @@ const TOKEN_TTL = 12 * 3600;          // owner stays signed in for 12 hours
 const MAX_LEADS_PER_HOUR = 30;        // per visitor IP
 const MAX_LOGIN_ATTEMPTS = 10;        // per IP per 15 minutes
 const MIN_PASSWORD_LENGTH = 10;
+const MAX_EVENTS_PER_HOUR = 400;      // page views + clicks per visitor IP
+const EVENT_NAMES = ['page_view', 'call_click', 'whatsapp_click', 'email_click', 'directions_click', 'lead'];
+const META_GRAPH_VERSION = 'v26.0';
+const SCHEMA_VERSION = '2';
 
 function respond(int $code, array $body): never
 {
@@ -122,7 +135,37 @@ function db(array $config): PDO
         name VARCHAR(40) PRIMARY KEY,
         value TEXT NOT NULL
     )' . $opts);
+    if (setting($pdo, 'schema_version') !== SCHEMA_VERSION) {
+        upgrade_schema($pdo, $opts);
+        set_setting($pdo, 'schema_version', SCHEMA_VERSION);
+    }
     return $pdo;
+}
+
+/** v2: lead source columns + the visits/clicks table. Safe to run more than once. */
+function upgrade_schema(PDO $pdo, string $opts): void
+{
+    $columns = is_mysql($pdo)
+        ? array_column($pdo->query('SHOW COLUMNS FROM kv_leads')->fetchAll(), 'Field')
+        : array_column($pdo->query('PRAGMA table_info(kv_leads)')->fetchAll(), 'name');
+    if (!in_array('source', $columns, true)) {
+        $pdo->exec('ALTER TABLE kv_leads ADD COLUMN source VARCHAR(160)');
+    }
+    if (!in_array('attribution', $columns, true)) {
+        $pdo->exec('ALTER TABLE kv_leads ADD COLUMN attribution TEXT');
+    }
+    $pdo->exec('CREATE TABLE IF NOT EXISTS kv_events (
+        id VARCHAR(40) PRIMARY KEY,
+        name VARCHAR(40) NOT NULL,
+        created_at INTEGER NOT NULL,
+        path VARCHAR(200),
+        source VARCHAR(160),
+        campaign VARCHAR(160),
+        detail VARCHAR(160),
+        visitor VARCHAR(40),
+        ip_hash VARCHAR(64)
+    )' . $opts);
+    $pdo->exec('CREATE INDEX ' . (is_mysql($pdo) ? '' : 'IF NOT EXISTS ') . 'kv_events_time ON kv_events (created_at)');
 }
 
 function is_mysql(PDO $pdo): bool
@@ -277,7 +320,29 @@ function normalize_lead(array $in): ?array
         'budget' => clean($in['budget'] ?? null, 60),
         'request' => clean($in['request'] ?? null, 2000),
         'status' => in_array($status, STATUSES, true) ? $status : 'new',
+        'source' => clean($in['source'] ?? null, 160),
+        'attribution' => clean_attribution($in['attribution'] ?? null),
     ];
+}
+
+const ATTRIBUTION_KEYS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'fbclid', 'gclid', 'landing', 'referrer', 'at'];
+
+function clean_attribution($in): ?string
+{
+    if (is_string($in)) {
+        $in = json_decode($in, true);
+    }
+    if (!is_array($in)) {
+        return null;
+    }
+    $out = [];
+    foreach (ATTRIBUTION_KEYS as $key) {
+        $value = clean(is_scalar($in[$key] ?? null) ? $in[$key] : null, 300);
+        if ($value !== null) {
+            $out[$key] = $value;
+        }
+    }
+    return $out ? json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
 }
 
 function insert_lead(PDO $pdo, array $lead, string $ipHash): bool
@@ -285,9 +350,9 @@ function insert_lead(PDO $pdo, array $lead, string $ipHash): bool
     $verb = is_mysql($pdo) ? 'INSERT IGNORE' : 'INSERT OR IGNORE';
     $stmt = $pdo->prepare("$verb INTO kv_leads
         (id, type, created_at, received_at, name, mobile, location, event_type, guests,
-         booking_date, booking_time, budget, request, status, ip_hash)
+         booking_date, booking_time, budget, request, status, source, attribution, ip_hash)
         VALUES (:id, :type, :created_at, :received_at, :name, :mobile, :location, :event_type, :guests,
-         :booking_date, :booking_time, :budget, :request, :status, :ip_hash)");
+         :booking_date, :booking_time, :budget, :request, :status, :source, :attribution, :ip_hash)");
     $stmt->execute($lead + ['received_at' => time(), 'ip_hash' => $ipHash]);
     return $stmt->rowCount() > 0;
 }
@@ -308,7 +373,104 @@ function to_client(array $row): array
         'budget' => $row['budget'] ?? '',
         'request' => $row['request'] ?? '',
         'status' => $row['status'] ?: 'new',
+        'source' => $row['source'] ?? '',
+        'attribution' => json_decode((string) ($row['attribution'] ?? ''), true) ?: new stdClass(),
     ];
+}
+
+/** Send the JSON answer to the visitor now, then keep running (for the Meta call). */
+function respond_and_continue(int $code, array $body): void
+{
+    http_response_code($code);
+    $json = json_encode($body, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+    header('Content-Length: ' . strlen($json));
+    header('Connection: close');
+    echo $json;
+    if (function_exists('litespeed_finish_request')) {
+        litespeed_finish_request();
+    } elseif (function_exists('fastcgi_finish_request')) {
+        fastcgi_finish_request();
+    } else {
+        @ob_flush();
+        flush();
+    }
+    ignore_user_abort(true);
+}
+
+function sha(?string $value): ?string
+{
+    return $value === null || $value === '' ? null : hash('sha256', $value);
+}
+
+/** Meta Conversions API: tell Meta about a new lead (deduplicated with the browser pixel by event_id). */
+function send_meta_lead(PDO $pdo, array $lead, array $data): void
+{
+    $pixel = setting($pdo, 'meta_pixel_id');
+    $token = setting($pdo, 'meta_capi_token');
+    if (!$pixel || !$token || !function_exists('curl_init')) {
+        return;
+    }
+    $digits = preg_replace('/\D/', '', $lead['mobile']);
+    if (strlen($digits) === 10) {
+        $digits = '91' . $digits;          // Indian mobile without country code
+    }
+    $first = strtolower(trim(explode(' ', $lead['name'])[0] ?? ''));
+    $city = preg_replace('/[^a-z]/', '', strtolower((string) ($lead['location'] ?? '')));
+    $userData = array_filter([
+        'ph' => [sha($digits)],
+        'fn' => $first !== '' ? [sha($first)] : null,
+        'ct' => $city !== '' && strlen($city) < 40 ? [sha($city)] : null,
+        'country' => str_starts_with($digits, '91') ? [sha('in')] : null,
+        'client_ip_address' => $_SERVER['HTTP_CF_CONNECTING_IP'] ?? $_SERVER['REMOTE_ADDR'] ?? null,
+        'client_user_agent' => substr((string) ($_SERVER['HTTP_USER_AGENT'] ?? ''), 0, 400) ?: null,
+        'fbc' => clean($data['fbc'] ?? null, 300),
+        'fbp' => clean($data['fbp'] ?? null, 120),
+    ]);
+    $event = [
+        'event_name' => 'Lead',
+        'event_time' => time(),
+        'event_id' => $lead['id'],
+        'action_source' => 'website',
+        'event_source_url' => clean($data['pageUrl'] ?? null, 500) ?? 'https://www.kathiyawadivillage.com/',
+        'user_data' => $userData,
+        'custom_data' => ['content_name' => $lead['type'], 'content_category' => $lead['type'] . ' enquiry'],
+    ];
+    $payload = ['data' => [$event]];
+    $testCode = setting($pdo, 'meta_test_code');
+    if ($testCode) {
+        $payload['test_event_code'] = $testCode;
+    }
+    $endpoint = getenv('KV_META_ENDPOINT') ?: 'https://graph.facebook.com/' . META_GRAPH_VERSION;   // override only for local tests
+    $ch = curl_init($endpoint . '/' . rawurlencode($pixel) . '/events?access_token=' . rawurlencode($token));
+    curl_setopt_array($ch, [
+        CURLOPT_POST => true,
+        CURLOPT_POSTFIELDS => json_encode($payload),
+        CURLOPT_HTTPHEADER => ['Content-Type: application/json'],
+        CURLOPT_RETURNTRANSFER => true,
+        CURLOPT_TIMEOUT => 8,
+    ]);
+    $answer = curl_exec($ch);
+    $status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+    $error = $answer === false ? curl_error($ch) : '';
+    curl_close($ch);
+    $message = $status === 200 ? 'ok' : ($error ?: (json_decode((string) $answer, true)['error']['message'] ?? "HTTP $status"));
+    set_setting($pdo, 'meta_capi_last', json_encode(['at' => gmdate('c'), 'ok' => $status === 200, 'message' => mb_substr((string) $message, 0, 300)]));
+}
+
+function log_event(PDO $pdo, string $name, array $in, string $ipHash): void
+{
+    $pdo->prepare('INSERT INTO kv_events (id, name, created_at, path, source, campaign, detail, visitor, ip_hash)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')->execute([
+        bin2hex(random_bytes(10)),
+        $name,
+        time(),
+        clean($in['path'] ?? null, 200),
+        clean($in['source'] ?? null, 160) ?? 'Direct / unknown',
+        clean($in['campaign'] ?? null, 160),
+        clean($in['detail'] ?? null, 160),
+        clean($in['visitor'] ?? null, 40),
+        $ipHash,
+    ]);
 }
 
 // ---------------------------------------------------------------------------
@@ -355,8 +517,85 @@ switch ($action) {
         if ((int) $recent->fetchColumn() >= MAX_LEADS_PER_HOUR) fail(429, 'Too many requests. Please try again later.');
         $lead = normalize_lead($data);
         if (!$lead) fail(422, 'Name, mobile number and enquiry type are required.');
-        insert_lead($pdo, $lead, $ipHash);
-        respond(201, ['ok' => true, 'id' => $lead['id']]);
+        $isNew = insert_lead($pdo, $lead, $ipHash);
+        if ($isNew) {
+            $attribution = json_decode((string) $lead['attribution'], true) ?: [];
+            log_event($pdo, 'lead', [
+                'path' => $data['pagePath'] ?? null,
+                'source' => $lead['source'],
+                'campaign' => $attribution['utm_campaign'] ?? null,
+                'detail' => $lead['type'],
+                'visitor' => $data['visitor'] ?? null,
+            ], $ipHash);
+        }
+        respond_and_continue(201, ['ok' => true, 'id' => $lead['id']]);
+        if ($isNew) {
+            try {
+                send_meta_lead($pdo, $lead, $data);
+            } catch (Throwable $e) {
+                error_log('KV leads: Meta send failed: ' . $e->getMessage());
+            }
+        }
+        exit;
+    }
+
+    case 'event': {
+        if ($method !== 'POST') fail(405, 'Use POST.');
+        $data = body();
+        $name = (string) ($data['name'] ?? '');
+        if (!in_array($name, EVENT_NAMES, true) || $name === 'lead') fail(422, 'Unknown event.');
+        $ipHash = ip_hash($pdo);
+        $recent = $pdo->prepare('SELECT COUNT(*) FROM kv_events WHERE ip_hash = ? AND created_at > ?');
+        $recent->execute([$ipHash, time() - 3600]);
+        if ((int) $recent->fetchColumn() >= MAX_EVENTS_PER_HOUR) respond(200, ['ok' => true]);
+        log_event($pdo, $name, $data, $ipHash);
+        if (random_int(1, 500) === 1) {
+            $pdo->prepare('DELETE FROM kv_events WHERE created_at < ?')->execute([time() - 400 * 86400]);
+        }
+        respond(200, ['ok' => true]);
+    }
+
+    case 'stats': {
+        require_owner($config, $pdo);
+        $days = max(0, min(400, (int) ($_GET['days'] ?? 30)));
+        $since = $days ? time() - $days * 86400 : 0;
+        $stmt = $pdo->prepare('SELECT source, name, COUNT(*) AS total, COUNT(DISTINCT visitor) AS visitors,
+                SUM(CASE WHEN path = ? THEN 1 ELSE 0 END) AS franchise_views
+            FROM kv_events WHERE created_at >= ? GROUP BY source, name');
+        $stmt->execute(['/franchise', $since]);
+        $campaigns = $pdo->prepare('SELECT source, campaign, name, COUNT(*) AS total FROM kv_events
+            WHERE created_at >= ? AND campaign IS NOT NULL GROUP BY source, campaign, name');
+        $campaigns->execute([$since]);
+        respond(200, ['days' => $days, 'rows' => $stmt->fetchAll(), 'campaigns' => $campaigns->fetchAll()]);
+    }
+
+    case 'public_config': {
+        header('Cache-Control: public, max-age=300');
+        respond(200, ['pixelId' => setting($pdo, 'meta_pixel_id') ?? '']);
+    }
+
+    case 'tracking': {
+        require_owner($config, $pdo);
+        if ($method === 'POST') {
+            $data = body();
+            $pixel = preg_replace('/\D/', '', (string) ($data['pixelId'] ?? ''));
+            if ($pixel !== '' && (strlen($pixel) < 10 || strlen($pixel) > 20)) fail(422, 'The Pixel (dataset) ID should be 15-16 digits.');
+            set_setting($pdo, 'meta_pixel_id', $pixel);
+            $token = trim((string) ($data['token'] ?? ''));
+            if (!empty($data['clearToken'])) {
+                set_setting($pdo, 'meta_capi_token', '');
+            } elseif ($token !== '') {
+                if (strlen($token) < 50 || preg_match('/\s/', $token)) fail(422, 'That does not look like a Conversions API access token.');
+                set_setting($pdo, 'meta_capi_token', $token);
+            }
+            set_setting($pdo, 'meta_test_code', preg_replace('/[^A-Za-z0-9]/', '', (string) ($data['testCode'] ?? '')));
+        }
+        respond(200, [
+            'pixelId' => setting($pdo, 'meta_pixel_id') ?? '',
+            'hasToken' => (bool) setting($pdo, 'meta_capi_token'),
+            'testCode' => setting($pdo, 'meta_test_code') ?? '',
+            'last' => json_decode((string) setting($pdo, 'meta_capi_last'), true),
+        ]);
     }
 
     case 'login': {
